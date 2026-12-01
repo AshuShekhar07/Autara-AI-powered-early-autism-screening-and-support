@@ -25,13 +25,28 @@ export default function AuthPage() {
   if (!loading && user && role) return <Navigate to={homeRouteFor(role, verified)} replace />
 
   return (
+    <div className="auth-split">
+    <aside className="auth-visual" aria-label="About Autara">
+      <picture>
+        <source media="(max-width: 700px)" srcSet="/images/learning-through-play-sm.webp" type="image/webp" />
+        <img src="/images/learning-through-play-lg.webp" alt="" />
+      </picture>
+      <div className="auth-visual__content">
+        <Link to="/" className="auth-visual__back">← Back to home</Link>
+        <p className="auth-visual__title">Notice early.<br />Understand more.<br />Support better.</p>
+        <ul className="auth-visual__points">
+          <li>A screening aid, never a diagnosis</li>
+          <li>Your clinician has the final say</li>
+          <li>Your consent, your data — delete any time</li>
+        </ul>
+      </div>
+    </aside>
     <main className="auth-page" id="main-content">
       {/* Skip-to-content anchor target */}
       <a href="#auth-card" className="skip-link">Skip to sign-in form</a>
 
       {/* Logo + wordmark */}
       <Link to="/" className="auth-page__brand" aria-label="Autara home" style={{ textDecoration: 'none' }}>
-        {/* Inline SVG leaf mark that mirrors the aesthetic of the logo asset */}
         <div className="auth-page__wordmark">
           <h1 className="auth-page__name"><Logo size={46} /></h1>
           <span className="auth-page__tagline">Early Support &amp; Guidance</span>
@@ -80,5 +95,6 @@ export default function AuthPage() {
         }
       </p>
     </main>
+    </div>
   )
 }

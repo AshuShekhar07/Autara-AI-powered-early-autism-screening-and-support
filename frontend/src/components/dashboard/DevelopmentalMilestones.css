@@ -31,7 +31,7 @@
 .ms-section__title {
   font-family: var(--font-head);
   font-size: 1.05rem;
-  font-weight: 700;
+  font-weight: 500;
   color: var(--ink);
   letter-spacing: -.02em;
   margin-bottom: 3px;
@@ -140,7 +140,7 @@
   outline-offset: 2px;
 }
 
-.ms-status--neutral  { background: #ECEFF1; color: #4A5A63; }
+.ms-status--neutral  { background: var(--bg-tint); color: var(--ink-muted); }
 .ms-status--progress { background: var(--notice-bg); color: var(--notice-text); border: 1px solid var(--notice-border); }
 .ms-status--reviewed { background: var(--ok-bg); color: var(--ok-text); border: 1px solid var(--ok-border); }
 

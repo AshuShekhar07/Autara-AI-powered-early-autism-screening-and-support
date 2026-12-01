@@ -96,7 +96,7 @@
 .cp-card__name {
   font-family: var(--font-head);
   font-size: 1.25rem;
-  font-weight: 700;
+  font-weight: 500;
   color: var(--ink);
   letter-spacing: -.02em;
   line-height: 1.2;

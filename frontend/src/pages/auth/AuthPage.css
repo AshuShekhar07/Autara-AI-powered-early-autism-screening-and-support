@@ -50,7 +50,7 @@
   margin: 0;
   font-family: var(--font-head);
   font-size: 1.6rem;
-  font-weight: 700;
+  font-weight: 500;
   color: var(--ink);
   letter-spacing: -.03em;
   line-height: 1;
@@ -67,11 +67,10 @@
 /* ── Card ── */
 .auth-card {
   background: var(--bg-card);
-  border: 1px solid var(--border);
-  border-top: 4px solid var(--black);
+  border: none;
   border-radius: var(--r-lg);
   box-shadow: var(--shadow-md);
-  padding: 36px 40px 40px;
+  padding: 34px 38px 38px;
   width: 100%;
   max-width: 460px;
 }
@@ -119,7 +118,7 @@
 }
 
 /* hidden admin login page */
-.admin-login__note { font-size: .84rem; color: var(--ink-muted); margin-bottom: 18px; padding: 10px 12px; background: var(--bg-tint); border-left: 3px solid var(--black); border-radius: var(--r-sm); }
+.admin-login__note { font-size: .84rem; color: var(--ink-muted); margin-bottom: 18px; padding: 12px 14px; background: var(--brand-lt); border-radius: var(--r-sm); }
 .admin-login__note a { text-decoration: underline; }
 .admin-login__switch { margin-top: 18px; font-size: .86rem; color: var(--ink-muted); text-align: center; }
 
@@ -127,3 +126,20 @@
 .auth-page__name .logo { color: var(--ink); --logo-accent: var(--brand); }
 .auth-page__admin-tag { font-size: .55em; font-weight: 700; letter-spacing: .02em; color: var(--brand-dk); vertical-align: middle; }
 .auth-page__name { display: flex; align-items: center; gap: 10px; }
+
+/* ── Split layout: photo panel (like the landing hero) + form ── */
+.auth-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); min-height: 100vh; background: var(--bg); }
+.auth-visual { position: sticky; top: 0; height: 100vh; overflow: hidden; color: #fff; }
+.auth-visual picture, .auth-visual img { display: block; width: 100%; height: 100%; }
+.auth-visual img { object-fit: cover; object-position: 60% 40%; }
+.auth-visual::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(11,77,44,.55) 0%, rgba(11,77,44,.2) 40%, rgba(8,52,30,.9) 100%); }
+.auth-visual__content { position: absolute; inset: 0; z-index: 1; padding: 36px 44px 48px; display: flex; flex-direction: column; }
+.auth-visual__back { color: #fff !important; font-size: .88rem; text-decoration: none; opacity: .9; align-self: flex-start; padding: 8px 14px; border: 1px solid rgba(255,255,255,.45); border-radius: 999px; }
+.auth-visual__back:hover { background: rgba(255,255,255,.12); }
+.auth-visual__title { margin-top: auto; font-family: var(--font-head); font-weight: 300; font-size: clamp(2.2rem, 3.6vw, 3.4rem); line-height: 1.04; letter-spacing: -.045em; }
+.auth-visual__points { margin-top: 24px; display: flex; flex-direction: column; gap: 8px; font-size: .92rem; color: rgba(255,255,255,.88); }
+.auth-visual__points li::before { content: '✓'; display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; margin-right: 10px; border-radius: 50%; background: var(--brand-bright); color: var(--brand-dk); font-size: .7rem; font-weight: 700; }
+@media (max-width: 960px) {
+  .auth-split { grid-template-columns: 1fr; }
+  .auth-visual { display: none; }
+}

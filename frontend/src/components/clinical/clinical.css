@@ -20,7 +20,7 @@
 .cl-stat:nth-child(2) { border-top-color: #C2410C; }
 .cl-stat:nth-child(3) { border-top-color: var(--gold); }
 .cl-stat:nth-child(4) { border-top-color: var(--ok-text); }
-.cl-stat strong { font-size: 1.6rem; font-weight: 800; font-family: var(--font-head); color: var(--ink); }
+.cl-stat strong { font-size: 2rem; font-weight: 300; letter-spacing: -.05em; font-family: var(--font-head); color: var(--brand); }
 .cl-stat span { font-size: .78rem; color: var(--ink-muted); }
 .cl-answers { display: flex; flex-direction: column; }
 .cl-answer { display: grid; grid-template-columns: 34px 1fr auto; gap: 10px; padding: 10px; border-bottom: 1px solid var(--border); font-size: .86rem; align-items: start; scroll-margin-top: 80px; }

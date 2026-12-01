@@ -97,7 +97,7 @@
 .notif-dropdown__title {
   font-family: var(--font-head);
   font-size: .97rem;
-  font-weight: 700;
+  font-weight: 500;
   color: var(--ink);
   letter-spacing: -.02em;
 }

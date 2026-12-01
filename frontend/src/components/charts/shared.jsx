@@ -2,9 +2,9 @@ import React, { useState } from 'react'
 import '../behaviour/behaviour.css'
 
 /* Chart palette: single series → one brand hue; grid/axes recessive; text stays in ink tokens. */
-export const BRAND = '#0B7A75'
-export const GRID = '#DDE5E7'
-export const AXIS_TEXT = '#33434A'
+export const BRAND = '#11693A'
+export const GRID = '#E6E2CF'
+export const AXIS_TEXT = '#364034'
 
 export const axisProps = { tick: { fill: AXIS_TEXT, fontSize: 11 }, tickLine: false, axisLine: { stroke: GRID } }
 

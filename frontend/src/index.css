@@ -1,70 +1,70 @@
 /* ============================================================
-   Autara — Design System Tokens
-   Clinical, sharp look: clean white surfaces, teal brand, black for emphasis.
-   ─ Background:    #F3F6F7 (cool clinical off-white)
-   ─ Ink:           #0A0F12 (near-black — headings, primary buttons, sidebar)
-   ─ Brand:         #0B7A75 (healthcare teal)
-   ─ Status amber:  #C98A3E (used only for "medium/higher risk" and notices)
-   ─ Headings:  Plus Jakarta Sans (800/700)
-   ─ Body/UI:   Inter
+   Autara — Design System Tokens (matches the public landing page)
+   Deep green on warm cream, white rounded cards, pill buttons, light Inter Tight headings.
+   ─ Background:   #FBF8EC (cream)          ─ Cards: #FFFFFF
+   ─ Brand green:  #11693A                  ─ Forest: #0B4D2C (sidebar, hover)
+   ─ Ink:          #141A15                  ─ Muted text: #5A6356
+   ─ Status amber: #C98A3E (only for "medium risk" and notices)
+   ─ Headings: Inter Tight · Body/UI: Inter
    ============================================================ */
 
 /* ── TOKENS ── */
 :root {
-  --bg:              #F3F6F7;
+  --bg:              #FBF8EC;
   --bg-card:         #FFFFFF;
-  --bg-tint:         #EDF3F3;
-  --bg-warm:         #F2F8F8;
+  --bg-tint:         #F1EFDF;
+  --bg-warm:         #F3F1E2;
 
-  --ink:             #0A0F12;
-  --ink-secondary:   #33434A;
-  --ink-muted:       #56666D;
+  --ink:             #141A15;
+  --ink-secondary:   #364034;
+  --ink-muted:       #5A6356;
 
-  --black:           #0A0F12;
-  --black-soft:      #161E23;
-  --black-line:      #26313A;
+  /* "black" = the deep forest green used for the sidebar and bold surfaces */
+  --black:           #0B4D2C;
+  --black-soft:      #0F5A35;
+  --black-line:      rgba(255,255,255,.12);
 
-  --brand:           #0B7A75;
-  --brand-lt:        #E2F3F1;
-  --brand-dk:        #065A56;
-  --brand-bright:    #14B8A6;
+  --brand:           #11693A;
+  --brand-lt:        #E3EAD3;
+  --brand-dk:        #0B4D2C;
+  --brand-bright:    #CFE3C9;
 
-  /* primary call-to-action: black button, teal on hover */
-  --cta:             #0A0F12;
-  --cta-hover:       #065A56;
+  /* primary call-to-action: green pill, forest on hover */
+  --cta:             #11693A;
+  --cta-hover:       #0B4D2C;
 
   --gold:            #C98A3E;
   --gold-hover:      #AE7530;
-  --gold-lt:         #FBF3E8;
+  --gold-lt:         #FBF1E1;
 
-  --ok-text:         #1F6B4F;
-  --ok-bg:           #E3F2EA;
-  --ok-border:       #B7DCC6;
+  --ok-text:         #1F6B3E;
+  --ok-bg:           #E6F0DE;
+  --ok-border:       #BFD8B4;
 
   --notice-text:     #8C5028;
-  --notice-bg:       #FAEFE4;
+  --notice-bg:       #FAEFDF;
   --notice-border:   #E8C9A6;
 
   --error-text:      #9B1C1C;
-  --error-bg:        #FDECEC;
+  --error-bg:        #FDECEA;
   --error-border:    #F0B9B9;
   --danger:          #C62828;
 
-  --border:          #DDE5E7;
-  --border-md:       #C4D0D3;
-  --border-focus:    #0B7A75;
+  --border:          #E6E2CF;
+  --border-md:       #D3CFB9;
+  --border-focus:    #11693A;
 
-  --shadow-xs:  0 1px 2px rgba(10,15,18,.06);
-  --shadow-sm:  0 1px 3px rgba(10,15,18,.08), 0 1px 2px rgba(10,15,18,.04);
-  --shadow-md:  0 10px 28px -8px rgba(10,15,18,.18), 0 2px 6px rgba(10,15,18,.06);
-  --shadow-glow:0 1px 2px rgba(10,15,18,.24);
-  --focus-ring: 0 0 0 3px rgba(11,122,117,.22);
+  --shadow-xs:  0 1px 2px rgba(20,26,21,.05);
+  --shadow-sm:  0 2px 8px -2px rgba(20,26,21,.07), 0 1px 2px rgba(20,26,21,.04);
+  --shadow-md:  0 18px 44px -20px rgba(11,77,44,.32), 0 2px 6px rgba(20,26,21,.05);
+  --shadow-glow:0 6px 16px -8px rgba(11,77,44,.5);
+  --focus-ring: 0 0 0 3px rgba(17,105,58,.22);
 
-  --r-sm:  6px;
-  --r-md:  10px;
-  --r-lg:  12px;
+  --r-sm:  10px;
+  --r-md:  16px;
+  --r-lg:  22px;
 
-  --font-head: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+  --font-head: 'Inter Tight', 'Inter', system-ui, sans-serif;
   --font-ui:   'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
 
   --ease: cubic-bezier(.2,.8,.2,1);
@@ -90,11 +90,12 @@ body {
 
 h1, h2, h3, h4 {
   font-family: var(--font-head);
-  font-weight: 800;
-  line-height: 1.2;
-  letter-spacing: -.025em;
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: -.03em;
   color: var(--ink);
 }
+h1 { font-weight: 400; }
 
 /* ── GLOBAL LINK ── */
 a {
@@ -166,11 +167,11 @@ a:focus-visible {
   gap: 8px;
   padding: 11px 22px;
   border: none;
-  border-radius: var(--r-sm);
-  font-family: var(--font-ui);
-  font-size: .92rem;
-  font-weight: 600;
-  letter-spacing: -.005em;
+  border-radius: 999px;
+  font-family: var(--font-head);
+  font-size: .93rem;
+  font-weight: 500;
+  letter-spacing: -.01em;
   transition: all var(--dur) var(--ease);
   cursor: pointer;
 }
@@ -183,7 +184,7 @@ a:focus-visible {
 }
 .btn--primary:hover:not(:disabled) {
   background: var(--cta-hover);
-  box-shadow: 0 4px 14px -4px rgba(6,90,86,.45);
+  box-shadow: 0 8px 20px -10px rgba(11,77,44,.6);
 }
 .btn--primary:active:not(:disabled) { transform: translateY(0); }
 .btn--primary:disabled {
@@ -195,10 +196,10 @@ a:focus-visible {
 /* Brand ghost */
 .btn--ghost {
   background: var(--bg-card);
-  color: var(--brand-dk);
-  border: 1.5px solid var(--brand);
+  color: var(--ink);
+  border: 1px solid rgba(20,26,21,.22);
 }
-.btn--ghost:hover:not(:disabled) { background: var(--brand-lt); border-color: var(--brand-dk); }
+.btn--ghost:hover:not(:disabled) { border-color: var(--ink); background: var(--bg-card); }
 .btn--ghost:disabled { opacity: .5; cursor: not-allowed; }
 
 .btn--full { width: 100%; }
@@ -224,7 +225,7 @@ button:focus-visible {
 }
 
 .spinner--brand {
-  border-color: rgba(11,122,117,.2);
+  border-color: rgba(17,105,58,.2);
   border-top-color: var(--brand);
 }
 
@@ -344,7 +345,7 @@ button:focus-visible {
 .email-banner__actions { display: flex; gap: 12px; flex-wrap: wrap; }
 
 /* ── Autara wordmark (components/brand/Logo.jsx) ── */
-.logo { display: inline-flex; align-items: baseline; font-family: 'Plus Jakarta Sans', var(--font-head); font-weight: 800; letter-spacing: -.04em; line-height: 1; white-space: nowrap; }
+.logo { display: inline-flex; align-items: baseline; font-family: 'Plus Jakarta Sans', var(--font-head); font-weight: 500; letter-spacing: -.04em; line-height: 1; white-space: nowrap; }
 .logo svg { display: inline-block; flex-shrink: 0; }
 .logo--caps { letter-spacing: .06em; }
 .logo--icon { display: inline-flex; align-items: center; }

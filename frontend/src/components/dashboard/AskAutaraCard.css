@@ -2,8 +2,8 @@
 
 .ask-card {
   background: var(--bg-card);
-  border: 1px solid var(--border);
-  border-top: 3px solid var(--brand);
+  border: none;
+  box-shadow: var(--shadow-sm);
   border-radius: var(--r-md);
   padding: 24px 26px;
   display: flex;
@@ -17,7 +17,7 @@
   width: 52px;
   height: 52px;
   border-radius: var(--r-md);
-  background: var(--black);
+  background: var(--brand);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -34,7 +34,7 @@
 .ask-card__title {
   font-family: var(--font-head);
   font-size: 1.05rem;
-  font-weight: 700;
+  font-weight: 500;
   color: var(--ink);
   letter-spacing: -.02em;
   margin-bottom: 4px;
