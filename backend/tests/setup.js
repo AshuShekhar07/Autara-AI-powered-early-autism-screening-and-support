@@ -11,6 +11,7 @@ jest.mock('../lib/firebaseAdmin', () => ({
       const fail = (code) => { throw Object.assign(new Error(code), { code }) }
       if (!uid || uid === 'invalid') fail('auth/invalid-id-token')
       if (uid === 'expired') fail('auth/id-token-expired')
+      if (uid === 'misconfigured') fail('app/invalid-credential')   // server's Firebase Admin key is broken
       if (checkRevoked && uid === 'revoked') fail('auth/id-token-revoked')
       if (checkRevoked && uid === 'disabled') fail('auth/user-disabled')
       return { uid, email, email_verified: flag !== 'unverified' }

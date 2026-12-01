@@ -13,16 +13,20 @@ const { getAuth } = require('firebase-admin/auth')
  *
  * Exports `{ auth }` so callers keep using `admin.auth().verifyIdToken(token)`.
  */
+/** Hosting dashboards keep pasted values verbatim: drop spaces and wrapping quotes copied from a .env file. */
+const clean = (v) => String(v || '').trim().replace(/^(['"])([\s\S]*)\1$/, '$2').trim()
+
 function app() {
   if (getApps().length) return getApp()
   return initializeApp({
     credential: cert({
-      projectId:   process.env.FIREBASE_PROJECT_ID,
-      clientEmail: process.env.FIREBASE_CLIENT_EMAIL,
+      projectId:   clean(process.env.FIREBASE_PROJECT_ID),
+      clientEmail: clean(process.env.FIREBASE_CLIENT_EMAIL),
       // Replace literal \n with real newlines (env vars don't preserve them)
-      privateKey:  (process.env.FIREBASE_PRIVATE_KEY || '').replace(/\\n/g, '\n'),
+      privateKey:  clean(process.env.FIREBASE_PRIVATE_KEY).replace(/\\n/g, '\n'),
     }),
   })
 }
 
-module.exports = { auth: () => getAuth(app()) }
+
+module.exports = { auth: () => getAuth(app()), clean }

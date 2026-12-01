@@ -27,7 +27,16 @@ const verifyFirebaseToken = asyncHandler(async (req, _res, next) => {
   try {
     req.firebaseUser = await admin.auth().verifyIdToken(idToken, checkRevoked)
   } catch (err) {
-    console.error('[verifyFirebaseToken] Token verification failed:', err.code)
+    // Log the reason (never the token). Messages such as 'incorrect "aud" claim. Expected "a" but got "b"' name the
+    // two Firebase projects involved, which is exactly what is needed to fix a deployment.
+    console.error('[verifyFirebaseToken] Token verification failed:', err.code, '-', String(err.message || '').slice(0, 300))
+
+    // A broken SERVER setup (bad FIREBASE_PRIVATE_KEY / FIREBASE_CLIENT_EMAIL, revoked service-account key, Firebase
+    // unreachable) is not the user's fault: say so instead of "invalid token", so it is found quickly.
+    if (!String(err.code || '').startsWith('auth/') || ['auth/invalid-credential', 'auth/internal-error'].includes(err.code)) {
+      throw new AppError(503, 'AUTH_SERVER_MISCONFIGURED',
+        "The server can't check sign-ins right now (its Firebase settings need fixing). Please try again later.")
+    }
     const message = {
       'auth/id-token-expired': 'Your session has expired. Please sign in again.',
       'auth/id-token-revoked': 'Your session is no longer valid. Please sign in again.',

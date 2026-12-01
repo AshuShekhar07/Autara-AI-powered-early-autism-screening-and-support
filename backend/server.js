@@ -31,6 +31,22 @@ if (!process.env.AI_SERVICE_KEY) {
 }
 
 const app = require('./app')
+
+/**
+ * Start-up self-check of the Firebase Admin credentials (FIREBASE_PROJECT_ID / CLIENT_EMAIL / PRIVATE_KEY).
+ * Looks up a user id that does not exist: "user not found" proves the credentials work; anything else is logged
+ * with the reason, so a bad deployment setting shows up in the logs at start-up instead of as "invalid token".
+ */
+async function checkFirebaseAdmin() {
+  try {
+    await require('./lib/firebaseAdmin').auth().getUser('autara-startup-credentials-check')
+    console.log('[startup] Firebase Admin credentials OK')
+  } catch (err) {
+    if (err?.code === 'auth/user-not-found') return console.log('[startup] Firebase Admin credentials OK')
+    console.error('[startup] Firebase Admin credentials NOT working:', err?.code, '-', String(err?.message || '').slice(0, 300))
+    console.error('[startup] Check FIREBASE_PROJECT_ID, FIREBASE_CLIENT_EMAIL and FIREBASE_PRIVATE_KEY (no quotes, keep the \\n).')
+  }
+}
 const PORT = process.env.PORT || 4000
 
 // ── MongoDB + listen ──
@@ -41,6 +57,7 @@ mongoose
     console.log('[mongodb] Connected to MongoDB')
     app.listen(PORT, () => {
       console.log(`[server] Autara backend running on http://localhost:${PORT}`)
+      checkFirebaseAdmin()
     })
   })
   .catch((err) => {

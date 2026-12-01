@@ -52,3 +52,11 @@ describe('auth edge cases', () => {
     expect(res.body.error.code).toBe('AUTH_REQUIRED')
   })
 })
+
+describe('server-side Firebase misconfiguration', () => {
+  it('is reported as a server problem (503), not as the user\'s invalid token', async () => {
+    const res = await http.get('/api/auth/me', 'misconfigured')
+    expect(res.status).toBe(503)
+    expect(res.body.error.code).toBe('AUTH_SERVER_MISCONFIGURED')
+  })
+})
