@@ -10,6 +10,7 @@ const { isAllowedAdmin } = require('../lib/adminAllowlist')
 const { audit } = require('../lib/audit')
 
 const SIGNUP_ROLES = ['caregiver', 'patient', 'therapist', 'clinician'] // admin is never self-service
+const CONSENT_VERSION = '2026-12-01'   // date of the Terms / Privacy notice / Disclaimer shown at sign-up
 
 /** Builds the sanitised roleDetails object for a role, or throws 400. */
 function buildRoleDetails(role, raw) {
@@ -57,12 +58,26 @@ const signup = asyncHandler(async (req, res) => {
   }
   const roleDetails = buildRoleDetails(body.role, body.roleDetails)
 
+  // Consent is required to create an account: Terms + Privacy for everyone, and for families an explicit
+  // statement that they are the child's parent / legal guardian and consent to processing the child's data.
+  const consent = body.consent && typeof body.consent === 'object' && !Array.isArray(body.consent) ? body.consent : {}
+  if (consent.terms !== true) {
+    throw new AppError(400, 'CONSENT_REQUIRED', 'Please accept the Terms of use and Privacy notice to create an account.')
+  }
+  if (isCareRole(body.role) && consent.guardian !== true) {
+    throw new AppError(400, 'CONSENT_REQUIRED', "Please confirm you are the child's parent or legal guardian and consent to their information being used.")
+  }
+  const now = new Date()
+
   const existing = await User.findOne({ $or: [{ uid }, { email }] }).lean()
   if (existing) {
     throw new AppError(409, 'ACCOUNT_EXISTS', 'An account with this email or UID already exists.')
   }
 
-  const user = await User.create({ uid, name, email, role: body.role, roleDetails })
+  const user = await User.create({
+    uid, name, email, role: body.role, roleDetails,
+    consent: { termsAt: now, guardianAt: isCareRole(body.role) ? now : undefined, version: CONSENT_VERSION },
+  })
 
   return created(res, {
     uid: user.uid,

@@ -12,6 +12,7 @@ function userRow(u) {
   const row = {
     uid: u.uid, name: u.name, email: u.email, role: u.role, verified: u.verified, createdAt: u.createdAt,
     emailVerified: u.emailVerified === true, disabled: u.disabled === true,
+    consentAt: u.consent?.guardianAt || u.consent?.termsAt || null,
   }
   if (isClinicalRole(u.role)) {
     row.verificationStatus = u.verificationStatus || (u.verified ? 'approved' : 'pending')

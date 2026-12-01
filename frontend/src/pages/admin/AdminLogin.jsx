@@ -6,6 +6,7 @@ import {
 import { auth } from '../../lib/firebase'
 import { api } from '../../lib/api'
 import { useAuth } from '../../context/AuthContext'
+import Logo from '../../components/brand/Logo'
 import '../auth/AuthPage.css'
 import '../auth/AuthForms.css'
 
@@ -88,13 +89,8 @@ export default function AdminLogin() {
   return (
     <main className="auth-page" id="main-content">
       <div className="auth-page__brand">
-        <svg className="auth-page__logo-mark" width="44" height="44" viewBox="0 0 44 44" fill="none" aria-hidden="true">
-          <rect width="44" height="44" rx="9" fill="#0A0F12" />
-          <path d="M22 10c0 0-10 6-10 14a10 10 0 0 0 20 0C32 16 22 10 22 10z" fill="#14B8A6" />
-          <path d="M22 14v18" stroke="#0A0F12" strokeWidth="2" strokeLinecap="round" />
-        </svg>
         <div className="auth-page__wordmark">
-          <h1 className="auth-page__name">Autara Admin</h1>
+          <h1 className="auth-page__name"><Logo size={46} /> <span className="auth-page__admin-tag">Admin</span></h1>
           <span className="auth-page__tagline">Restricted area</span>
         </div>
       </div>

@@ -1,5 +1,5 @@
 import React, { useState, useId } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext'
 import RoleSelector from '../../components/auth/RoleSelector'
 import './AuthForms.css'
@@ -57,6 +57,12 @@ function validate(fields) {
       errs.licenseNumber = 'Professional licence number is required.'
   }
 
+  // Consent (DPDP Act 2023): everyone accepts the Terms + Privacy notice; families also confirm guardianship
+  if (!fields.agreeTerms)
+    errs.agreeTerms = 'Please accept the Terms of use and Privacy notice.'
+  if ((fields.role === 'caregiver' || fields.role === 'patient') && !fields.guardianConsent)
+    errs.guardianConsent = "Please confirm you are the child's parent or legal guardian and give consent."
+
   return errs
 }
 
@@ -86,6 +92,9 @@ export default function SignupForm() {
     // Clinical extras
     orgName:        '',
     licenseNumber:  '',
+    // Consent
+    agreeTerms:      false,
+    guardianConsent: false,
   })
   const [errors, setErrors] = useState({})
 
@@ -126,7 +135,10 @@ export default function SignupForm() {
 
       // 3. POST profile to backend. The API wrapper attaches the Firebase token;
       //    the server takes uid/email from that token, so we don't send them.
-      await api.post('/api/auth/signup', { name: fields.name, role, roleDetails })
+      await api.post('/api/auth/signup', {
+        name: fields.name, role, roleDetails,
+        consent: { terms: fields.agreeTerms === true, guardian: isCareRole(role) && fields.guardianConsent === true },
+      })
 
       // 4. Ask the person to confirm their email (a banner reminds them until they do). Never blocks sign-up.
       await resendVerification().catch(() => {})
@@ -398,6 +410,37 @@ export default function SignupForm() {
         </div>
       )}
 
+      <fieldset className="consent" aria-label="Consent">
+        {isCareRole(role) && (
+          <div className="consent__item">
+            <label>
+              <input
+                type="checkbox" checked={fields.guardianConsent} disabled={loading}
+                onChange={(e) => set('guardianConsent', e.target.checked)}
+                aria-invalid={!!errors.guardianConsent}
+                aria-describedby={errors.guardianConsent ? `${uid}-guardian-err` : undefined}
+              />
+              <span>I am this child's <strong>parent or legal guardian</strong>, and I consent to Autara processing my child's
+                information as described in the <Link to="/privacy" target="_blank">Privacy notice</Link>.</span>
+            </label>
+            <FieldError id={`${uid}-guardian-err`} message={errors.guardianConsent} />
+          </div>
+        )}
+        <div className="consent__item">
+          <label>
+            <input
+              type="checkbox" checked={fields.agreeTerms} disabled={loading}
+              onChange={(e) => set('agreeTerms', e.target.checked)}
+              aria-invalid={!!errors.agreeTerms}
+              aria-describedby={errors.agreeTerms ? `${uid}-terms-err` : undefined}
+            />
+            <span>I agree to the <Link to="/terms" target="_blank">Terms of use</Link> and have read the{' '}
+              <Link to="/privacy" target="_blank">Privacy notice</Link> and <Link to="/disclaimer" target="_blank">Medical disclaimer</Link>.</span>
+          </label>
+          <FieldError id={`${uid}-terms-err`} message={errors.agreeTerms} />
+        </div>
+      </fieldset>
+
       <button
         type="submit"
         id="signup-submit-btn"
@@ -410,11 +453,8 @@ export default function SignupForm() {
         }
       </button>
 
-      {/* The /terms and /privacy pages do not exist yet (the links led to the 404 page).
-          Put the links back once the real documents are published. */}
       <p className="auth-form__legal">
-        By creating an account you agree to our <strong>Terms of Service</strong> and{' '}
-        <strong>Privacy Policy</strong>.
+        Autara is a screening aid, not a diagnosis. Your consent is recorded and you can delete your data at any time.
       </p>
     </form>
   )

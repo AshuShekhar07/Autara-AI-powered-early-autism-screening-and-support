@@ -75,6 +75,17 @@ const userSchema = new mongoose.Schema(
       default: false,
     },
 
+    /**
+     * Consent given at sign-up (DPDP Act 2023): when the person accepted the Terms + Privacy notice and — for
+     * caregiver/patient accounts — confirmed they are the child's parent or legal guardian and consent to the
+     * child's data being processed. `version` is the date of the documents they accepted.
+     */
+    consent: {
+      termsAt:    { type: Date, default: undefined },
+      guardianAt: { type: Date, default: undefined },
+      version:    { type: String, default: undefined },
+    },
+
     /** Set by an admin. A disabled account is refused on every route (and switched off in Firebase too). */
     disabled: {
       type:    Boolean,

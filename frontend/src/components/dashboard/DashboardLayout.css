@@ -463,3 +463,7 @@
 /* six tabs on narrow phones: let labels wrap and shrink instead of pushing the bar wider than the screen */
 .db-tab-btn { min-width: 0; text-align: center; line-height: 1.15; }
 @media (max-width: 360px) { .db-tab-btn { font-size: .58rem; padding: 6px 2px; } }
+
+/* Autara wordmark (components/brand/Logo.jsx) on the dark sidebar / mobile bar */
+.db-sidebar__logo, .db-mobile-brand__logo { color: #fff; --logo-accent: var(--brand-bright); }
+.db-sidebar__wordmark { gap: 6px; }

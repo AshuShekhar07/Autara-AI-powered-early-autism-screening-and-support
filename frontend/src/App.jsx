@@ -23,6 +23,8 @@ import Milestones          from './pages/Milestones'
 import PendingVerification from './pages/PendingVerification'
 import Account             from './pages/Account'
 import RootRedirect        from './components/auth/RootRedirect'
+import Landing             from './pages/landing/Landing'
+import { PrivacyNotice, TermsOfUse, MedicalDisclaimer } from './pages/legal/LegalPages'
 import RouteErrorBoundary  from './components/RouteErrorBoundary'
 
 export default function App() {
@@ -157,8 +159,11 @@ export default function App() {
           {/* ── Error pages ── */}
           <Route path="/not-authorized" element={<NotAuthorized />} />
 
-          {/* ── Root redirect ── */}
-          <Route path="/" element={<RootRedirect />} />
+          {/* ── Public site: landing page and legal documents ── */}
+          <Route path="/" element={<Landing />} />
+          <Route path="/privacy" element={<PrivacyNotice />} />
+          <Route path="/terms" element={<TermsOfUse />} />
+          <Route path="/disclaimer" element={<MedicalDisclaimer />} />
 
           {/* ── 404 catch-all ── */}
           <Route path="*" element={

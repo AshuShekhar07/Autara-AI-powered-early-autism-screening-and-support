@@ -342,3 +342,9 @@ button:focus-visible {
 /* ── "Confirm your email" banner (DashboardLayout) ── */
 .email-banner { display: flex; align-items: center; justify-content: space-between; gap: 10px 16px; flex-wrap: wrap; margin-bottom: 20px; }
 .email-banner__actions { display: flex; gap: 12px; flex-wrap: wrap; }
+
+/* ── Autara wordmark (components/brand/Logo.jsx) ── */
+.logo { display: inline-flex; align-items: baseline; font-family: 'Plus Jakarta Sans', var(--font-head); font-weight: 800; letter-spacing: -.04em; line-height: 1; white-space: nowrap; }
+.logo svg { display: inline-block; flex-shrink: 0; }
+.logo--caps { letter-spacing: .06em; }
+.logo--icon { display: inline-flex; align-items: center; }

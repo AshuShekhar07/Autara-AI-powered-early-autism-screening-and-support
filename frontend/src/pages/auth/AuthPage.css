@@ -122,3 +122,8 @@
 .admin-login__note { font-size: .84rem; color: var(--ink-muted); margin-bottom: 18px; padding: 10px 12px; background: var(--bg-tint); border-left: 3px solid var(--black); border-radius: var(--r-sm); }
 .admin-login__note a { text-decoration: underline; }
 .admin-login__switch { margin-top: 18px; font-size: .86rem; color: var(--ink-muted); text-align: center; }
+
+/* Autara wordmark on the sign-in / admin pages */
+.auth-page__name .logo { color: var(--ink); --logo-accent: var(--brand); }
+.auth-page__admin-tag { font-size: .55em; font-weight: 700; letter-spacing: .02em; color: var(--brand-dk); vertical-align: middle; }
+.auth-page__name { display: flex; align-items: center; gap: 10px; }

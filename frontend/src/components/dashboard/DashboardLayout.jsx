@@ -3,28 +3,8 @@ import { useNavigate, useLocation, Link } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext'
 import NotificationBell from './NotificationBell'
 import { homeRouteFor } from '../../lib/roles'
+import Logo from '../brand/Logo'
 import './DashboardLayout.css'
-
-/* ── Inline SVG leaf logo mark (same as AuthPage) ── */
-function LogoMark({ size = 32 }) {
-  return (
-    <svg
-      width={size} height={size}
-      viewBox="0 0 44 44" fill="none"
-      aria-hidden="true"
-    >
-      <rect width="44" height="44" rx="9" fill="#0B7A75" />
-      <path
-        d="M22 10c0 0-10 6-10 14a10 10 0 0 0 20 0C32 16 22 10 22 10z"
-        fill="rgba(255,255,255,.92)"
-      />
-      <path
-        d="M22 14v18"
-        stroke="#0B7A75" strokeWidth="2" strokeLinecap="round"
-      />
-    </svg>
-  )
-}
 
 /* ── User avatar / initials ── */
 function Avatar({ name, email, size = 'md' }) {
@@ -230,9 +210,8 @@ export default function DashboardLayout({ children, activeNav = 'dashboard', pag
       {/* ── Desktop sidebar ── */}
       <aside className="db-sidebar" aria-label="Main navigation">
         <Link to={home} className="db-sidebar__brand">
-          <LogoMark size={36} />
           <div className="db-sidebar__wordmark">
-            <span className="db-sidebar__name">Autara</span>
+            <Logo size={30} className="db-sidebar__logo" />
             <span className="db-sidebar__tagline">{TAGLINES[role] || 'Autara'}</span>
           </div>
         </Link>
@@ -271,8 +250,7 @@ export default function DashboardLayout({ children, activeNav = 'dashboard', pag
         {/* Mobile top bar */}
         <div className="db-mobile-topbar" role="banner">
           <Link to={home} className="db-mobile-brand">
-            <LogoMark size={28} />
-            <span className="db-mobile-brand__name">Autara</span>
+            <Logo size={26} className="db-mobile-brand__logo" />
           </Link>
           <div className="db-topnav__right">
             <NotificationBell />

@@ -114,3 +114,9 @@
   font-size: 1rem;
   margin-bottom: 2px;
 }
+
+/* consent checkboxes (sign-up) */
+.consent { border: 1px solid var(--border); border-radius: var(--r-md); padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; background: var(--bg-tint); }
+.consent__item label { display: flex; gap: 10px; align-items: flex-start; font-size: .84rem; line-height: 1.5; color: var(--ink-secondary); cursor: pointer; }
+.consent__item input { margin-top: 3px; width: 16px; height: 16px; flex-shrink: 0; accent-color: var(--brand); }
+.consent__item a { text-decoration: underline; }

@@ -86,7 +86,7 @@ describe('sign-up cannot be used to escalate or impersonate', () => {
 
   it('ignores uid / verified / role-like extras in the body', async () => {
     const res = await post({ name: 'X', role: 'clinician', verified: true, uid: 'cl1', verificationStatus: 'approved',
-      roleDetails: { orgName: 'O', licenseNumber: 'L', verified: true } })
+      roleDetails: { orgName: 'O', licenseNumber: 'L', verified: true }, consent: { terms: true } })
     expect(res.status).toBe(201)
     const u = await User.findOne({ uid: 'newbie' }).lean()
     expect(u.verified).toBe(false)

@@ -1,8 +1,9 @@
 import React, { useState } from 'react'
-import { Navigate, useLocation, useSearchParams } from 'react-router-dom'
+import { Link, Navigate, useLocation, useSearchParams } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext'
 import { homeRouteFor } from '../../lib/roles'
 import AuthToggle from '../../components/auth/AuthToggle'
+import Logo from '../../components/brand/Logo'
 import LoginForm  from './LoginForm'
 import SignupForm from './SignupForm'
 import './AuthPage.css'
@@ -29,29 +30,13 @@ export default function AuthPage() {
       <a href="#auth-card" className="skip-link">Skip to sign-in form</a>
 
       {/* Logo + wordmark */}
-      <div className="auth-page__brand">
+      <Link to="/" className="auth-page__brand" aria-label="Autara home" style={{ textDecoration: 'none' }}>
         {/* Inline SVG leaf mark that mirrors the aesthetic of the logo asset */}
-        <svg
-          className="auth-page__logo-mark"
-          width="44" height="44"
-          viewBox="0 0 44 44" fill="none"
-          aria-hidden="true"
-        >
-          <rect width="44" height="44" rx="9" fill="#0B7A75" />
-          <path
-            d="M22 10c0 0-10 6-10 14a10 10 0 0 0 20 0C32 16 22 10 22 10z"
-            fill="rgba(255,255,255,.92)"
-          />
-          <path
-            d="M22 14v18"
-            stroke="#0B7A75" strokeWidth="2" strokeLinecap="round"
-          />
-        </svg>
         <div className="auth-page__wordmark">
-          <h1 className="auth-page__name">Autara</h1>
+          <h1 className="auth-page__name"><Logo size={46} /></h1>
           <span className="auth-page__tagline">Early Support &amp; Guidance</span>
         </div>
-      </div>
+      </Link>
 
       {/* Card */}
       <section

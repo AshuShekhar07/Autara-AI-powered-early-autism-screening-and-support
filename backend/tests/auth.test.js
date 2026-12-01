@@ -10,6 +10,7 @@ beforeEach(clearDb)
 const caregiverBody = {
   name: 'Casey Caregiver', role: 'caregiver',
   roleDetails: { childName: 'Alex', childDob: '2024-08-01' },
+  consent: { terms: true, guardian: true },
 }
 
 describe('response envelope', () => {
@@ -72,7 +73,7 @@ describe('POST /api/auth/signup', () => {
 
   it('creates clinical accounts unverified', async () => {
     const res = await http.post('/api/auth/signup', 'c1').send({
-      name: 'Dr Demo', role: 'clinician', roleDetails: { orgName: 'Demo Clinic', licenseNumber: 'X-1' },
+      name: 'Dr Demo', role: 'clinician', roleDetails: { orgName: 'Demo Clinic', licenseNumber: 'X-1' }, consent: { terms: true },
     })
     expect(res.status).toBe(201)
     expect(res.body.data.verified).toBe(false)
@@ -109,5 +110,36 @@ describe('GET /api/auth/me', () => {
     const res = await http.get('/api/auth/me', 'ghost')
     expect(res.status).toBe(404)
     expect(res.body.error.code).toBe('PROFILE_NOT_FOUND')
+  })
+})
+
+describe('consent at sign-up', () => {
+  it('a family account needs Terms + guardian consent, and both are recorded with the document version', async () => {
+    const noConsent = await http.post('/api/auth/signup', 'g1').send({ ...caregiverBody, consent: undefined })
+    expect(noConsent.status).toBe(400)
+    expect(noConsent.body.error.code).toBe('CONSENT_REQUIRED')
+    const termsOnly = await http.post('/api/auth/signup', 'g1').send({ ...caregiverBody, consent: { terms: true } })
+    expect(termsOnly.body.error.code).toBe('CONSENT_REQUIRED')
+    expect(await User.countDocuments({ uid: 'g1' })).toBe(0)
+
+    const ok = await http.post('/api/auth/signup', 'g1').send(caregiverBody)
+    expect(ok.status).toBe(201)
+    const u = await User.findOne({ uid: 'g1' }).lean()
+    expect(u.consent.termsAt).toBeInstanceOf(Date)
+    expect(u.consent.guardianAt).toBeInstanceOf(Date)
+    expect(u.consent.version).toBe('2026-12-01')
+  })
+
+  it('a professional needs Terms consent only (no guardian consent)', async () => {
+    const body = { name: 'Dr X', role: 'therapist', roleDetails: { orgName: 'O', licenseNumber: 'L' } }
+    expect((await http.post('/api/auth/signup', 't1').send(body)).body.error.code).toBe('CONSENT_REQUIRED')
+    expect((await http.post('/api/auth/signup', 't1').send({ ...body, consent: { terms: true } })).status).toBe(201)
+    const u = await User.findOne({ uid: 't1' }).lean()
+    expect(u.consent.guardianAt).toBeUndefined()
+  })
+
+  it('"true" as a string or a nested operator is not consent', async () => {
+    const res = await http.post('/api/auth/signup', 'g2').send({ ...caregiverBody, consent: { terms: 'true', guardian: { $ne: false } } })
+    expect(res.body.error.code).toBe('CONSENT_REQUIRED')
   })
 })
