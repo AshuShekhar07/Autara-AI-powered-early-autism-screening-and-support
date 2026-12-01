@@ -7,6 +7,7 @@ import ReviewPanel from '../../components/clinical/ReviewPanel'
 import InsightPanel from '../../components/clinical/InsightPanel'
 import Timeline from '../../components/clinical/Timeline'
 import ExportButtons from '../../components/ExportButtons'
+import ShareReportPanel from '../../components/share/ShareReportPanel'
 import TierPill from '../../components/clinical/TierPill'
 import { useAuth } from '../../context/AuthContext'
 import { useApi } from '../../hooks/useApi'
@@ -96,6 +97,7 @@ export default function CasePage() {
           </div>
         </div>
         <p className="sr-disclaimer" role="note">{DISCLAIMER}</p>
+        {isClinician && screening.status === 'REVIEWED' && <ShareReportPanel screeningId={screening.id} childId={screening.childId} />}
 
         <section className="cl-card" aria-labelledby="ans-h">
           <h2 id="ans-h">Answers — {screening.riskScore} of 20 flagged</h2>

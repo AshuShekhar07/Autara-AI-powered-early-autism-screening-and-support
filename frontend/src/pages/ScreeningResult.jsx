@@ -3,6 +3,8 @@ import { Link, useParams } from 'react-router-dom'
 import DashboardLayout from '../components/dashboard/DashboardLayout'
 import DomainBreakdownChart from '../components/dashboard/DomainBreakdownChart'
 import InsightForFamily from '../components/InsightForFamily'
+import ExportButtons from '../components/ExportButtons'
+import ShareReportPanel from '../components/share/ShareReportPanel'
 import { api } from '../lib/api'
 import { formatDate, formatAgeMonths } from '../lib/format'
 import { DISCLAIMER, TIER_COPY, STATUS_LABELS } from '../lib/screeningCopy'
@@ -146,6 +148,15 @@ export default function ScreeningResult() {
         <p className="sc-hint">{instrument.domainGroupingNote}</p>
 
         <InsightForFamily screeningId={screening.id} />
+
+        {reviewed && (
+          <div className="sc-card sr-section">
+            <h2>Your report</h2>
+            <p className="sc-muted">A PDF with the result and a summary of your behaviour log. Download it, or share it with your care team below.</p>
+            <ExportButtons screeningId={screening.id} />
+            <ShareReportPanel screeningId={screening.id} childId={screening.childId} />
+          </div>
+        )}
 
         <div className="sc-card sr-section">
           <h2>Share with your care team</h2>

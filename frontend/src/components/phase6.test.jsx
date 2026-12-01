@@ -7,6 +7,7 @@ import { MemoryRouter } from 'react-router-dom'
 const api = vi.hoisted(() => ({ get: vi.fn(), post: vi.fn(), download: vi.fn() }))
 vi.mock('../lib/api', () => ({ api, default: api }))
 vi.mock('../context/ChildContext', () => ({ useChildren: () => ({ activeChild: { id: 'c1', name: 'Alex' } }) }))
+vi.mock('../context/AuthContext', () => ({ useAuth: () => ({ user: { uid: 'cg1' }, role: 'caregiver' }) }))
 
 import ReportsSection from './dashboard/ReportsSection'
 import ExportButtons from './ExportButtons'

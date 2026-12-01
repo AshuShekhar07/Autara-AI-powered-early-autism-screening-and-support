@@ -4,6 +4,7 @@ const BehaviourLog = require('../models/BehaviourLog')
 const SessionNote = require('../models/SessionNote')
 const Insight = require('../models/Insight')
 const Report = require('../models/Report')
+const SharedReport = require('../models/SharedReport')
 
 /**
  * Permanently removes a child and everything recorded about them: screenings, behaviour logs, session notes,
@@ -13,6 +14,7 @@ const Report = require('../models/Report')
  */
 async function deleteChildData(childId) {
   const filter = { childId }
+  await SharedReport.deleteMany(filter)
   const [screenings, behaviourLogs, sessionNotes, insights, reports] = await Promise.all([
     Screening.deleteMany(filter), BehaviourLog.deleteMany(filter), SessionNote.deleteMany(filter),
     Insight.deleteMany(filter), Report.deleteMany(filter),

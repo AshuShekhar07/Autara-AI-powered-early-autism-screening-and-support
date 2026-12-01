@@ -13,7 +13,10 @@ const BRAND = '#2F6F62'
  * and the disclaimer in the footer of every page.
  *
  * `data` = { initials, ageMonths, screening, instrument, behaviour, insight, annotations, audience }
- *   audience: 'clinician' → full approved insight + annotations;  'caregiver' → plain-language summary only
+ *   audience: 'clinician' → full approved insight + annotations;  'therapist' → full approved insight, no annotations;
+ *             'caregiver' → plain-language summary only
+ *   `logs` (optional) = { rows: BehaviourLog[], total, labels }  → adds the full behaviour-log table (categories only —
+ *             free-text notes stay in the app)
  */
 function renderReportPdf(data) {
   const doc = new PDFDocument({
@@ -21,7 +24,7 @@ function renderReportPdf(data) {
     compress: process.env.NODE_ENV !== 'test', // uncompressed in tests so text can be asserted
     info: { Title: 'Autara screening summary', Author: 'Autara', Subject: 'M-CHAT-R screening summary (screening aid, not a diagnosis)' },
   })
-  const { screening: s, instrument, behaviour, insight, annotations = [], audience } = data
+  const { screening: s, instrument, behaviour, insight, annotations = [], audience, logs } = data
   const override = s.clinicianReview?.override
   const finalTier = override?.riskTier || s.riskTier
 
@@ -98,11 +101,48 @@ function renderReportPdf(data) {
   }
   section()
 
+  // ── Full behaviour log (only when the sender chose to include it) ──
+  if (logs) {
+    h1('Behaviour log (individual entries)')
+    if (!logs.rows.length) {
+      p('No behaviour entries have been logged.')
+    } else {
+      muted(logs.total > logs.rows.length
+        ? `Showing the most recent ${logs.rows.length} of ${logs.total} entries. Free-text notes are not included — they stay in the Autara app.`
+        : `${logs.total} entr${logs.total === 1 ? 'y' : 'ies'}. Free-text notes are not included — they stay in the Autara app.`)
+      doc.moveDown(0.3)
+      const cx = [54, 112, 164, 292, 392, 492]
+      const widths = [58, 52, 128, 100, 100, 49]
+      const cell = (cells, bold) => {
+        if (doc.y > doc.page.height - 96) doc.addPage()
+        const y = doc.y
+        doc.font(bold ? 'Helvetica-Bold' : 'Helvetica').fontSize(8.5).fillColor(INK)
+        let tall = 12
+        cells.forEach((c, i) => {
+          doc.text(String(c), cx[i], y, { width: widths[i] - 4 })
+          tall = Math.max(tall, doc.y - y)
+        })
+        doc.x = 54
+        doc.y = y + tall + 3
+      }
+      cell(['Date', 'Where', 'What came before', 'Behaviour', 'What happened after', 'Intensity'], true)
+      for (const l of logs.rows) {
+        cell([
+          new Date(l.occurredAt).toISOString().slice(0, 10), l.setting || '',
+          logs.labels.antecedent(l.antecedent.category), logs.labels.behaviour(l.behaviour.category),
+          logs.labels.consequence(l.consequence.category),
+          `${l.intensity}/5${l.durationMinutes ? ` · ${l.durationMinutes} min` : ''}`,
+        ])
+      }
+    }
+    section()
+  }
+
   // ── Insight ──
   h1('AI-drafted insight (clinician-approved)')
   if (!insight) {
     p('No clinician-approved insight is available for this screening.')
-  } else if (audience === 'clinician') {
+  } else if (audience === 'clinician' || audience === 'therapist') {
     muted('Drafted by AI from the recorded answers and logs; approved by a clinician. Clinical judgement takes precedence.')
     doc.moveDown(0.3)
     p(insight.summary)

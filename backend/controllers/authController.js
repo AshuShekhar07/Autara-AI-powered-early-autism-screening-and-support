@@ -4,6 +4,7 @@ const { cleanString, parseDate, requireBodyObject } = require('../utils/validate
 const { isCareRole } = require('../utils/roles')
 const Child = require('../models/Child')
 const RateLimitHit = require('../models/RateLimitHit')
+const SharedReport = require('../models/SharedReport')
 const firebaseAdmin = require('../lib/firebaseAdmin')
 const { deleteChildData } = require('../lib/dataDeletion')
 const { isAllowedAdmin } = require('../lib/adminAllowlist')
@@ -183,6 +184,7 @@ const deleteAccount = asyncHandler(async (req, res) => {
     await Child.updateMany({ 'careTeam.uid': user.uid }, { $pull: { careTeam: { uid: user.uid } } })
   }
   await RateLimitHit.deleteMany({ key: user.uid })
+  await SharedReport.deleteMany({ recipientUid: user.uid })   // copies shared with this person go with their account
   await audit(req, 'ACCOUNT_DELETED', { type: 'user', id: user.uid }, { role: user.role, children })
   await User.deleteOne({ uid: user.uid })
 

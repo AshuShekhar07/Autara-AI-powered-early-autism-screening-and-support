@@ -96,6 +96,7 @@ export const api = {
   patch:  (path, body)         => request('PATCH',  path, { body: body ?? {} }),
   delete: (path, body)         => request('DELETE', path, body !== undefined ? { body } : {}),
   download: (path, body)       => download('POST', path, { body: body ?? {} }),
+  downloadGet: (path)          => download('GET',  path, {}),
 }
 
 export default api

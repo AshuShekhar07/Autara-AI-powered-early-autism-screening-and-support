@@ -1,6 +1,8 @@
-import React from 'react'
+import React, { useState } from 'react'
 import { Link } from 'react-router-dom'
 import ExportButtons from '../ExportButtons'
+import ShareReportPanel from '../share/ShareReportPanel'
+import '../share/ShareReport.css'
 import { useChildren } from '../../context/ChildContext'
 import { useApi } from '../../hooks/useApi'
 import { api } from '../../lib/api'
@@ -16,6 +18,7 @@ import './ReportsSection.css'
 export default function ReportsSection({ full = false }) {
   const { activeChild } = useChildren()
   const childId = activeChild?.id
+  const [sharing, setSharing] = useState(null)   // id of the screening whose share panel is open
   const screenings = useApi(() => api.get('/api/screenings', { childId, limit: 50 }), [childId], !!childId)
   const history = useApi(() => api.get('/api/reports', { childId, limit: full ? 50 : 5 }), [childId, full], !!childId)
 
@@ -50,12 +53,21 @@ export default function ReportsSection({ full = false }) {
         <>
           <ul className="rp-list">
             {reviewed.map((s) => (
-              <li key={s.id} className="rp-row">
-                <span>
-                  <strong>M-CHAT-R screening · {formatDate(s.createdAt)}</strong>
-                  <span className="sc-muted"> — {TIER_COPY[s.effectiveRiskTier]?.label}</span>
-                </span>
-                <ExportButtons screeningId={s.id} onDone={history.reload} compact />
+              <li key={s.id} className="rp-row-wrap">
+                <div className="rp-row">
+                  <span>
+                    <strong>M-CHAT-R screening · {formatDate(s.createdAt)}</strong>
+                    <span className="sc-muted"> — {TIER_COPY[s.effectiveRiskTier]?.label}</span>
+                  </span>
+                  <span className="rp-actions">
+                    <ExportButtons screeningId={s.id} onDone={history.reload} compact />
+                    <button type="button" className="btn btn--primary" style={{ padding: '6px 14px', fontSize: '.8rem' }}
+                      aria-expanded={sharing === s.id} onClick={() => setSharing(sharing === s.id ? null : s.id)}>
+                      {sharing === s.id ? 'Close' : 'Share with care team'}
+                    </button>
+                  </span>
+                </div>
+                {sharing === s.id && <ShareReportPanel screeningId={s.id} childId={childId} />}
               </li>
             ))}
           </ul>

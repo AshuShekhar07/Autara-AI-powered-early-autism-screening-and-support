@@ -1,0 +1,30 @@
+/* Share-a-report panel (parents + clinicians) */
+.share { background: var(--bg-card); border-radius: var(--r-md); padding: 22px; display: flex; flex-direction: column; gap: 14px; box-shadow: var(--shadow-xs); }
+.share__title { font-size: 1.25rem; font-weight: 500; }
+.share__intro, .share__empty { color: var(--ink-muted); font-size: .92rem; max-width: 640px; }
+.share__form { display: flex; flex-direction: column; gap: 14px; }
+.share__people { border: none; display: flex; flex-direction: column; gap: 8px; }
+.share__people legend { font-size: .85rem; font-weight: 500; color: var(--ink-secondary); margin-bottom: 8px; }
+.share__person { display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; border: 1px solid var(--border-md); border-radius: 14px; background: var(--bg); cursor: pointer; font-size: .92rem; line-height: 1.45; }
+.share__person:hover { border-color: var(--brand); }
+.share__person input { margin-top: 3px; width: 17px; height: 17px; accent-color: var(--brand); flex-shrink: 0; }
+.share__role { color: var(--ink-muted); font-size: .84rem; text-transform: capitalize; }
+.share__option { background: var(--bg-tint); }
+.share__send { align-self: flex-start; }
+.share__list h4 { font-size: .95rem; font-weight: 500; margin: 6px 0 8px; }
+.share__list ul { display: flex; flex-direction: column; gap: 8px; }
+.share__list li { display: flex; justify-content: space-between; gap: 12px; align-items: center; flex-wrap: wrap; padding: 10px 14px; background: var(--bg-tint); border-radius: 12px; font-size: .88rem; }
+.share__meta { color: var(--ink-muted); }
+
+/* inside the parent's report list */
+.rp-row-wrap { display: flex; flex-direction: column; gap: 10px; }
+.rp-actions { display: inline-flex; gap: 8px; align-items: flex-start; flex-wrap: wrap; }
+
+/* "Shared reports" inbox (therapist / clinician) */
+.sr-inbox { display: flex; flex-direction: column; gap: 10px; }
+.sr-inbox__item { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; padding: 16px 18px; background: var(--bg-card); border-radius: var(--r-md); box-shadow: var(--shadow-xs); }
+.sr-inbox__child { font-family: var(--font-head); font-size: 1.1rem; font-weight: 500; letter-spacing: -.02em; }
+.sr-inbox__meta { color: var(--ink-muted); font-size: .86rem; }
+.sr-inbox__tags { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+.sr-tag { font-size: .72rem; font-weight: 600; padding: 3px 10px; border-radius: 999px; background: var(--bg-tint); color: var(--ink-secondary); }
+.sr-tag--new { background: var(--brand); color: #fff; }

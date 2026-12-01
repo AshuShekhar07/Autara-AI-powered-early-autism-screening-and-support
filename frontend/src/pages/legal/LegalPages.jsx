@@ -47,6 +47,7 @@ export function PrivacyNotice() {
         <li><strong>Your child:</strong> name, date of birth and (optionally) sex.</li>
         <li><strong>What you add:</strong> screening answers and results, behaviour-log entries, milestone check-ins and who is on your child's care team.</li>
         <li><strong>What professionals add:</strong> session notes, review notes, any change to a risk level (with the reason), and AI-assisted summaries they approve.</li>
+        <li><strong>Shared reports:</strong> when you (or a clinician) share a report with a professional on the care team, we keep a fixed PDF copy for them (result and behaviour summary, plus the individual behaviour entries only if you tick that box — never your written notes).</li>
         <li><strong>Security records:</strong> a log of sensitive actions (for example "screening reviewed", "account deleted") holding ids and counts only — no child details.</li>
       </ul>
       <p>Questions typed into Ask Autara are used to find an answer and are not saved to your account.</p>
@@ -78,13 +79,16 @@ export function PrivacyNotice() {
 
       <h2>How long we keep it</h2>
       <p>We keep your information while your account is open. When you delete a child or your account, their records are permanently deleted.
-        Security records (ids and counts only) are kept to show the deletion happened.</p>
+        Security records (ids and counts only) are kept to show the deletion happened.
+        Shared report copies are deleted when access is taken back, when the professional leaves the care team, or when the child or either account is deleted.
+        Reports are shared only with verified professionals on your child's care team — never by email attachment.</p>
 
       <h2>Your choices and rights</h2>
       <ul>
         <li><strong>See and correct</strong> your and your child's information in the app at any time.</li>
         <li><strong>Delete a child</strong> (Child profile → Delete this child) or <strong>delete your account</strong> (Account settings → Delete my account).</li>
         <li><strong>Remove a professional</strong> from your child's care team at any time.</li>
+        <li><strong>Take back a shared report</strong> (Reports → Share with care team → Take back access). The copy is deleted straight away.</li>
         <li><strong>Ask a question or raise a concern</strong> by contacting <Contact />. If you are not satisfied, you may complain to the Data Protection Board of India.</li>
       </ul>
 

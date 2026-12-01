@@ -4,6 +4,7 @@ const SessionNote = require('../models/SessionNote')
 const Child = require('../models/Child')
 const Insight = require('../models/Insight')
 const User = require('../models/User')
+const SharedReport = require('../models/SharedReport')
 const { screeningView } = require('../lib/screeningView')
 const { ok, asyncHandler } = require('../utils/respond')
 const { ageInMonths } = require('../utils/age')
@@ -158,7 +159,13 @@ const notifications = asyncHandler(async (req, res) => {
     for (const s of failed) items.push({ id: `fail-${s._id}`, type: 'system', title: 'Screening needs a retry', message: 'We couldn\'t score a screening. Your answers are saved.', at: s.updatedAt, to: `/screenings/${s._id}` })
     const approved = await Insight.find({ childId: { $in: ids }, status: 'approved', approvedAt: { $gte: since } })
     for (const i of approved) items.push({ id: `ins-${i._id}`, type: 'insight', title: 'New reviewed insight', message: 'A clinician approved a plain-language summary for you.', at: i.approvedAt, to: `/screenings/${i.screeningId}` })
-  } else if (role === 'clinician') {
+  }
+  if (role === 'clinician' || role === 'therapist') {
+    // reports shared with me that I haven't opened yet
+    const unopened = await SharedReport.find({ recipientUid: uid, revokedAt: { $exists: false }, openedAt: { $exists: false }, createdAt: { $gte: new Date(Date.now() - 30 * DAY) } }).select('-pdf').lean()
+    for (const r of unopened) items.push({ id: `share-${r._id}`, type: 'insight', title: 'Report shared with you', message: 'A new screening report is waiting in Shared reports.', at: r.createdAt, to: '/shared-reports' })
+  }
+  if (role === 'clinician') {
     const kids = await Child.find({ 'careTeam.uid': uid })
     const waiting = await Screening.countDocuments({ childId: { $in: kids.map((k) => k._id) }, status: { $in: ['INSIGHTS_READY', 'UNDER_CLINICAL_REVIEW'] } })
     if (waiting > 0) items.push({ id: 'queue', type: 'review', title: 'Cases waiting', message: `${waiting} screening${waiting === 1 ? '' : 's'} waiting for review.`, at: new Date(), to: '/clinician' })

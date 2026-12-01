@@ -129,6 +129,11 @@ Status lifecycle (one place: `backend/lib/screeningStatus.js`):
 | --- | --- | --- |
 | `POST /api/reports/export` | care roles (reviewed screenings only), clinician | `{ screeningId, format: "pdf" \| "csv" }` → file stream. PDF: initials + age in months, tier (+override), domains, flagged items, behaviour table, approved insight with sources, annotations (clinician copy), disclaimer on every page. CSV: answers + logs. Audited `REPORT_EXPORTED` |
 | `GET /api/reports?childId=` | anyone with access | Export history (no files are stored) |
+| `POST /api/reports/share` | caregiver/patient (owner), clinician on the care team | Body `{ screeningId, recipientUids: [uid…1–5], includeFullLog? }`. Only **REVIEWED** screenings (`409 SHARE_NOT_AVAILABLE`); recipients must be verified, enabled members of this child's care team and not the sender (`400 RECIPIENT_NOT_ON_CARE_TEAM`). Each recipient gets a fixed PDF copy made now (clinician copy includes annotations, therapist copy does not; `includeFullLog` adds the individual behaviour entries — categories only, never free-text notes). Sharing again replaces that person's earlier copy. Audited `REPORT_SHARED`. → `201 { shares }` |
+| `GET /api/reports/shares?screeningId=` | caregiver/patient (owner), clinician | Who a report was shared with: `{ shares: [{ id, recipient, sharedBy, includeFullLog, createdAt, openedAt, revokedAt }] }` (a clinician sees only the shares they sent) |
+| `DELETE /api/reports/shares/:id` | the child's parent or the sender | Takes access back and deletes the stored copy. Audited `REPORT_SHARE_REVOKED` |
+| `GET /api/reports/shared` | therapist, clinician | Reports shared with me that I can still open (still on the child's care team): `{ shared: [{ id, childId, childName, screeningId, sharedBy, includeFullLog, createdAt, openedAt }] }` |
+| `GET /api/reports/shared/:id/download` | the recipient | Streams the PDF; marks it opened; audited `SHARED_REPORT_OPENED`. `404` once revoked or after leaving the care team |
 
 ## Dashboards / feeds
 

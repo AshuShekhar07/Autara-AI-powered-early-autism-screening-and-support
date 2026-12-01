@@ -6,6 +6,7 @@ const { isCareRole } = require('../utils/roles')
 const { ageInMonths } = require('../utils/age')
 const { audit } = require('../lib/audit')
 const { deleteChildData } = require('../lib/dataDeletion')
+const SharedReport = require('../models/SharedReport')
 
 const SEX_VALUES = ['female', 'male', 'other']
 
@@ -144,6 +145,11 @@ const removeCareTeamMember = asyncHandler(async (req, res) => {
     throw new AppError(404, 'CARE_TEAM_MEMBER_NOT_FOUND', 'That person is not on the care team.')
   }
   await req.child.save()
+  // a person who leaves the care team loses every report that was shared with them
+  await SharedReport.updateMany(
+    { childId: req.child._id, recipientUid: uid, revokedAt: { $exists: false } },
+    { $set: { revokedAt: new Date(), revokedBy: 'left-care-team' }, $unset: { pdf: '' } },
+  )
   await audit(req, 'CARE_TEAM_REMOVED', { type: 'child', id: req.child._id }, { memberUid: uid })
   return ok(res, { careTeam: await hydrateCareTeam(req.child) })
 })

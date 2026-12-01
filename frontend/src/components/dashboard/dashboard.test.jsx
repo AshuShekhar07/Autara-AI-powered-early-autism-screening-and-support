@@ -25,8 +25,8 @@ beforeEach(() => { vi.clearAllMocks(); state.role = 'caregiver'; state.verified 
 describe('role-specific navigation', () => {
   it.each([
     ['caregiver', ['Dashboard', 'New Screening', 'Behaviour log', 'History', 'Ask Autara', 'Reports']],
-    ['therapist', ['Caseload']],
-    ['clinician', ['Review queue', 'Caseload']],
+    ['therapist', ['Caseload', 'Shared reports']],
+    ['clinician', ['Review queue', 'Caseload', 'Shared reports']],
     ['admin', ['Admin console']],
   ])('%s sees only its own links', (role, labels) => {
     state.role = role

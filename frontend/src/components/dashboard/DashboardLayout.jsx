@@ -37,6 +37,7 @@ const ICONS = {
   behaviour: svg(<polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>),
   history:   svg(<><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></>),
   ask:       svg(<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>),
+  shared:    svg(<><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></>),
   reports:   svg(<><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="12" y2="17"/></>),
   caseload:  svg(<><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></>),
   queue:     svg(<><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></>),
@@ -55,10 +56,12 @@ const NAV_BY_ROLE = {
   ],
   therapist: [
     { id: 'caseload', label: 'Caseload', href: '/therapist', icon: ICONS.caseload },
+    { id: 'shared',   label: 'Shared reports', href: '/shared-reports', icon: ICONS.shared },
   ],
   clinician: [
     { id: 'queue',    label: 'Review queue', href: '/clinician',          icon: ICONS.queue },
     { id: 'caseload', label: 'Caseload',     href: '/clinician/caseload', icon: ICONS.caseload },
+    { id: 'shared',   label: 'Shared reports', href: '/shared-reports',   icon: ICONS.shared },
   ],
   admin: [
     { id: 'admin', label: 'Admin console', href: '/admin', icon: ICONS.admin },

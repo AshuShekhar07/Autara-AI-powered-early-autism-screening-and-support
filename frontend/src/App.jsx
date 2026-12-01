@@ -22,6 +22,7 @@ import ChildProfile        from './pages/ChildProfile'
 import Milestones          from './pages/Milestones'
 import PendingVerification from './pages/PendingVerification'
 import Account             from './pages/Account'
+import SharedReports       from './pages/SharedReports'
 import RootRedirect        from './components/auth/RootRedirect'
 import Landing             from './pages/landing/Landing'
 import { PrivacyNotice, TermsOfUse, MedicalDisclaimer } from './pages/legal/LegalPages'
@@ -133,6 +134,9 @@ export default function App() {
           <Route path="/clinician/caseload" element={<ProtectedRoute allowedRoles={['clinician']}><ClinicianDashboard caseloadOnly /></ProtectedRoute>} />
           <Route path="/clinician/children/:id" element={<ProtectedRoute allowedRoles={['clinician']}><ChildWorkspace /></ProtectedRoute>} />
           <Route path="/clinician/cases/:screeningId" element={<ProtectedRoute allowedRoles={['clinician']}><CasePage /></ProtectedRoute>} />
+
+          {/* ── Reports shared with a therapist / clinician ── */}
+          <Route path="/shared-reports" element={<ProtectedRoute allowedRoles={['therapist', 'clinician']}><SharedReports /></ProtectedRoute>} />
 
           {/* ── Unverified therapist / clinician ── */}
           <Route
