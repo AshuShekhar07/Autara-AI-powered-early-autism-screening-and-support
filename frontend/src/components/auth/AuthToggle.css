@@ -1,55 +1,39 @@
-/* AuthToggle — underline tab style matching the dashboard aesthetic */
+/* AuthToggle — segmented pill: Log in | Sign up */
 
 .auth-toggle {
-  display: flex;
-  border-bottom: 1.5px solid var(--border);
-  gap: 0;
-  margin-bottom: 28px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 4px;
+  margin-bottom: 26px;
+  background: var(--bg-tint);
+  border-radius: 999px;
 }
 
 .auth-toggle__btn {
-  flex: 1;
   background: none;
   border: none;
-  padding: 14px 0 12px;
-  font-family: var(--font-ui);
+  padding: 11px 0;
+  border-radius: 999px;
+  font-family: var(--font-head);
   font-size: .95rem;
   font-weight: 500;
+  letter-spacing: -.01em;
   color: var(--ink-muted);
-  position: relative;
-  transition: color var(--dur) var(--ease);
-  letter-spacing: .01em;
+  transition: background var(--dur) var(--ease), color var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
 }
 
-/* Sliding underline indicator */
-.auth-toggle__btn::after {
-  content: '';
-  position: absolute;
-  bottom: -1.5px;          /* sits on top of the border-bottom */
-  left: 12%;
-  width: 76%;
-  height: 2.5px;
-  background: var(--brand);
-  border-radius: 2px;
-  transform: scaleX(0);
-  transition: transform var(--dur) var(--ease);
-}
+.auth-toggle__btn::after { content: none; }
 
 .auth-toggle__btn--active {
+  background: #fff;
   color: var(--ink);
-  font-weight: 600;
+  box-shadow: 0 2px 8px -2px rgba(20,26,21,.14), 0 0 0 1px rgba(20,26,21,.04);
 }
 
-.auth-toggle__btn--active::after {
-  transform: scaleX(1);
-}
-
-.auth-toggle__btn:hover:not(.auth-toggle__btn--active) {
-  color: var(--ink-secondary);
-}
+.auth-toggle__btn:hover:not(.auth-toggle__btn--active) { color: var(--ink); }
 
 .auth-toggle__btn:focus-visible {
   outline: 2px solid var(--border-focus);
-  outline-offset: -2px;
-  border-radius: 4px;
+  outline-offset: 2px;
 }

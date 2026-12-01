@@ -62,14 +62,13 @@ const Svg = ({ d }) => (
 function animate(root) {
   const q = gsap.utils.selector(root)
 
-  // hero: photo settles, headline rises, giant wordmark slides up; on scroll the photo drifts and the wordmark lifts away
+  // hero: photo settles, headline rises, giant wordmark slides up once (it stays fully visible while scrolling); on scroll the photo drifts
   gsap.timeline({ defaults: { ease: 'power3.out' } })
     .from(q('.lp-hero__media img'), { scale: 1.14, duration: 1.8, ease: 'power2.out' }, 0)
     .from(q('[data-hero-line]'), { yPercent: 110, duration: 1.05, stagger: 0.1 }, 0.15)
     .from(q('[data-hero-fade]'), { y: 16, opacity: 0, duration: 0.8, stagger: 0.08 }, 0.55)
     .from(q('.lp-hero__wordmark'), { yPercent: 40, opacity: 0, duration: 1.3 }, 0.35)
   gsap.to(q('.lp-hero__media img'), { yPercent: 10, ease: 'none', scrollTrigger: { trigger: q('.lp-hero')[0], start: 'top top', end: 'bottom top', scrub: true } })
-  gsap.to(q('.lp-hero__wordmark'), { yPercent: -35, opacity: 0.25, ease: 'none', scrollTrigger: { trigger: q('.lp-hero')[0], start: 'center center', end: 'bottom top', scrub: true } })
 
   // statement writes itself word by word as it scrolls through the screen
   gsap.fromTo(q('.lp-statement .lp-word'), { opacity: 0.14 }, {

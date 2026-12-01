@@ -21,9 +21,9 @@
 }
 
 .role-selector__option {
-  padding: 9px 4px;
-  border: 1.5px solid var(--border-md);
-  border-radius: var(--r-sm);
+  padding: 10px 4px;
+  border: 1px solid var(--border-md);
+  border-radius: 999px;
   background: var(--bg-card);
   color: var(--ink-secondary);
   font-family: var(--font-ui);
@@ -45,6 +45,7 @@
   border-color: var(--brand);
   color: #fff;
   font-weight: 600;
+  box-shadow: var(--shadow-glow);
 }
 
 .role-selector__option:focus-visible {

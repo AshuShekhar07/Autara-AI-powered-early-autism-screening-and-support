@@ -2,7 +2,7 @@
    Autara — Design System Tokens (matches the public landing page)
    Deep green on warm cream, white rounded cards, pill buttons, light Inter Tight headings.
    ─ Background:   #FBF8EC (cream)          ─ Cards: #FFFFFF
-   ─ Brand green:  #11693A                  ─ Forest: #0B4D2C (sidebar, hover)
+   ─ Brand green:  #2C774C (fern)           ─ Sidebar: #2D6A4F
    ─ Ink:          #141A15                  ─ Muted text: #5A6356
    ─ Status amber: #C98A3E (only for "medium risk" and notices)
    ─ Headings: Inter Tight · Body/UI: Inter
@@ -20,18 +20,18 @@
   --ink-muted:       #5A6356;
 
   /* "black" = the deep forest green used for the sidebar and bold surfaces */
-  --black:           #0B4D2C;
-  --black-soft:      #0F5A35;
+  --black:           #2D6A4F;
+  --black-soft:      #38785B;
   --black-line:      rgba(255,255,255,.12);
 
-  --brand:           #11693A;
-  --brand-lt:        #E3EAD3;
-  --brand-dk:        #0B4D2C;
+  --brand:           #2C774C;
+  --brand-lt:        #E4EEDC;
+  --brand-dk:        #235A3F;
   --brand-bright:    #CFE3C9;
 
   /* primary call-to-action: green pill, forest on hover */
-  --cta:             #11693A;
-  --cta-hover:       #0B4D2C;
+  --cta:             #2C774C;
+  --cta-hover:       #235A3F;
 
   --gold:            #C98A3E;
   --gold-hover:      #AE7530;
@@ -52,13 +52,13 @@
 
   --border:          #E6E2CF;
   --border-md:       #D3CFB9;
-  --border-focus:    #11693A;
+  --border-focus:    #2C774C;
 
   --shadow-xs:  0 1px 2px rgba(20,26,21,.05);
   --shadow-sm:  0 2px 8px -2px rgba(20,26,21,.07), 0 1px 2px rgba(20,26,21,.04);
-  --shadow-md:  0 18px 44px -20px rgba(11,77,44,.32), 0 2px 6px rgba(20,26,21,.05);
-  --shadow-glow:0 6px 16px -8px rgba(11,77,44,.5);
-  --focus-ring: 0 0 0 3px rgba(17,105,58,.22);
+  --shadow-md:  0 18px 44px -20px rgba(35,90,63,.30), 0 2px 6px rgba(20,26,21,.05);
+  --shadow-glow:0 6px 16px -8px rgba(35,90,63,.5);
+  --focus-ring: 0 0 0 3px rgba(44,119,76,.24);
 
   --r-sm:  10px;
   --r-md:  16px;
@@ -184,7 +184,7 @@ a:focus-visible {
 }
 .btn--primary:hover:not(:disabled) {
   background: var(--cta-hover);
-  box-shadow: 0 8px 20px -10px rgba(11,77,44,.6);
+  box-shadow: 0 8px 20px -10px rgba(35,90,63,.6);
 }
 .btn--primary:active:not(:disabled) { transform: translateY(0); }
 .btn--primary:disabled {
@@ -225,7 +225,7 @@ button:focus-visible {
 }
 
 .spinner--brand {
-  border-color: rgba(17,105,58,.2);
+  border-color: rgba(44,119,76,.2);
   border-top-color: var(--brand);
 }
 

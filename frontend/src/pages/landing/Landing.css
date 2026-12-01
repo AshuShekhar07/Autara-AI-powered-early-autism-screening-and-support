@@ -85,8 +85,8 @@
 .lp-line { display: block; overflow: hidden; padding-bottom: .08em; }
 .lp-line > span { display: inline-block; }
 .lp-hero__aside { position: absolute; right: 24px; bottom: clamp(9rem, 17vw, 15rem); max-width: 300px; font-family: var(--display); font-size: 1.25rem; font-weight: 300; line-height: 1.25; letter-spacing: -.02em; color: rgba(255, 255, 255, .92); }
-.lp-hero__wordmark { margin-top: auto; line-height: .78; overflow: hidden; padding-top: .1em; }
-.lp-giant { color: var(--white); --logo-accent: var(--mint); letter-spacing: -.055em; display: inline-flex; transform: translateY(.13em); }
+.lp-hero__wordmark { margin-top: auto; line-height: 1; padding: 0 0 clamp(1.2rem, 3vw, 2.4rem); }
+.lp-giant { color: var(--white); --logo-accent: var(--mint); letter-spacing: -.055em; display: inline-flex; }
 
 /* ── statement ── */
 .lp-statement { max-width: 1000px; margin: 0 auto; padding: 130px 24px 100px; text-align: center; }

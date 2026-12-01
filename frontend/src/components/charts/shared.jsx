@@ -2,7 +2,7 @@ import React, { useState } from 'react'
 import '../behaviour/behaviour.css'
 
 /* Chart palette: single series → one brand hue; grid/axes recessive; text stays in ink tokens. */
-export const BRAND = '#11693A'
+export const BRAND = '#2C774C'
 export const GRID = '#E6E2CF'
 export const AXIS_TEXT = '#364034'
 
