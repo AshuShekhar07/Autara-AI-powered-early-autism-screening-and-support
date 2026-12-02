@@ -29,3 +29,9 @@ sources:
     url: "https://www.cdc.gov/ActEarly"
     version: "March 2025"
     docType: fact-sheet
+  - file: "cdc-signs-of-autism-page.md"
+    title: "Signs and Symptoms of Autism (CDC web page)"
+    publisher: "CDC, Autism"
+    url: "https://www.cdc.gov/autism/signs-symptoms/index.html"
+    version: "web page, copied 2026-12-02"
+    docType: fact-sheet
