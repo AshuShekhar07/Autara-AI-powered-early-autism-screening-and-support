@@ -9,4 +9,9 @@ data/*
 knowledge/*
 !knowledge/README.md
 !knowledge/sources.yaml
+# The approved reference documents (committed on purpose with `git add -f`) MUST reach the image build:
+# the offline search index for Ask Autara is built from them there. Anything not committed is not in the build anyway.
+!knowledge/*.pdf
+!knowledge/*.md
+!knowledge/*.txt
 ml/model.joblib
