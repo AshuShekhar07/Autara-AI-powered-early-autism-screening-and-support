@@ -139,3 +139,20 @@ describe('rateLimit with the Mongo store', () => {
     expect(await run(other)).toBeUndefined()
   })
 })
+
+describe('GET /api/assistant/warmup', () => {
+  it('starts waking the AI service and answers at once (care roles only)', async () => {
+    aiClient.warm.mockResolvedValue({ status: 'ok' })
+    const res = await http.get('/api/assistant/warmup', 'cg1')
+    expect(res.status).toBe(200)
+    expect(res.body.data).toEqual({ warming: true })
+    expect(aiClient.warm).toHaveBeenCalled()
+    expect((await http.get('/api/assistant/warmup', 'cl1')).status).toBe(403)
+    expect((await http.get('/api/assistant/warmup')).status).toBe(401)
+  })
+
+  it('does not fail because the AI service is asleep or unreachable', async () => {
+    aiClient.warm.mockRejectedValue(new Error('timeout'))
+    expect((await http.get('/api/assistant/warmup', 'cg1')).status).toBe(200)
+  })
+})

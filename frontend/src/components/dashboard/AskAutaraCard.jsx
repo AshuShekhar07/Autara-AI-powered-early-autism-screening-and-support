@@ -38,8 +38,11 @@ export default function AskAutaraCard({ full = false }) {
   const [busy, setBusy] = useState(false)
   const shown = turns.map((t) => (t.a || t.error || (busy && t === turns[turns.length - 1]) ? t
     : { ...t, error: 'You left the page before this answer arrived. Please ask again.' }))
+  const [slow, setSlow] = useState(false)     // the answer is taking long: the AI service is probably waking up
   const mounted = useRef(true)
   useEffect(() => { mounted.current = true; return () => { mounted.current = false } }, [])
+  // Free hosting puts the AI service to sleep when idle; start waking it as soon as this card opens (ignore the result).
+  useEffect(() => { Promise.resolve(api.get('/api/assistant/warmup')).catch(() => {}) }, [])
   const logRef = useRef(null)
 
   // Keep the newest reply in view by scrolling the conversation box only — never the whole page
@@ -64,6 +67,8 @@ export default function AskAutaraCard({ full = false }) {
     const q = question.trim()
     if (!q || busy) return
     setBusy(true)
+    setSlow(false)
+    const slowTimer = setTimeout(() => { if (mounted.current) setSlow(true) }, 6000)
     setQuestion('')
     const index = turns.length
     setTurns((t) => [...t, { q }])
@@ -74,7 +79,8 @@ export default function AskAutaraCard({ full = false }) {
     } catch (err) {
       finish(index, { error: err.message })
     }
-    if (mounted.current) setBusy(false)
+    clearTimeout(slowTimer)
+    if (mounted.current) { setBusy(false); setSlow(false) }
   }
 
   return (
@@ -91,7 +97,7 @@ export default function AskAutaraCard({ full = false }) {
           {shown.map((t, i) => (
             <div key={i} className="ask-turn">
               <p className="ask-q"><span className="bh-sr">You asked: </span>{t.q}</p>
-              {!t.a && !t.error && <p className="sc-muted" role="status">Looking through the reference material…</p>}
+              {!t.a && !t.error && <p className="sc-muted" role="status">{slow ? 'Waking up the assistant — the first answer after a quiet period can take up to a minute…' : 'Looking through the reference material…'}</p>}
               {t.error && <p className="ask-a ask-a--error" role="alert">{t.error}</p>}
               {t.a && (
                 <div className={`ask-a${t.a.guardrail === 'urgent_safety' ? ' ask-a--urgent' : ''}`} role={t.a.guardrail === 'urgent_safety' ? 'alert' : undefined}>

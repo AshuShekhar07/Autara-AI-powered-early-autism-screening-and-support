@@ -4,7 +4,8 @@ const { AppError } = require('../utils/respond')
  * Thin HTTP client for the internal FastAPI AI service.
  *
  *  - Adds the shared secret header  X-Internal-Key  (env AI_SERVICE_KEY)
- *  - Per-call timeouts: screen 10 s, insights 60 s (ask 30 s, health 3 s)
+ *  - Per-call timeouts: screen 10 s, insights 60 s, ask 65 s, health 3 s, warm 70 s. Ask is long on purpose: on a free
+ *    host the AI service sleeps after ~15 min idle and needs 30-60 s to wake; the AI service itself stops its answer after 24 s.
  *  - ONE retry, and only when the network call itself failed (connection
  *    refused / reset). HTTP error responses and timeouts are never retried:
  *    a 4xx would fail again, and retrying a 60 s LLM call would double the wait.
@@ -14,7 +15,7 @@ const { AppError } = require('../utils/respond')
  *      AI_SERVICE_ERROR       (500)  service answered with an error (message passed through if it is one of ours)
  */
 
-const TIMEOUTS = { screen: 10_000, insights: 60_000, ask: 30_000, health: 3_000 }
+const TIMEOUTS = { screen: 10_000, insights: 60_000, ask: 65_000, health: 3_000, warm: 70_000 }
 
 function baseUrl() {
   return (process.env.AI_SERVICE_URL || 'http://127.0.0.1:8000').replace(/\/$/, '')
@@ -69,4 +70,6 @@ module.exports = {
   ask:      (payload) => request('/ask',      { body: payload, timeoutMs: TIMEOUTS.ask }),
   instrument: ()      => request('/instrument', { method: 'GET', timeoutMs: TIMEOUTS.screen }),
   health:   ()        => request('/health',   { method: 'GET', timeoutMs: TIMEOUTS.health }),
+  /** Wakes a sleeping AI service (waits as long as a cold start needs). Fire-and-forget: callers ignore the result. */
+  warm:     ()        => request('/health',   { method: 'GET', timeoutMs: TIMEOUTS.warm }),
 }

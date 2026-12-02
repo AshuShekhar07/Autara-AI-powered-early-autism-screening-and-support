@@ -49,6 +49,19 @@ async function checkFirebaseAdmin() {
 }
 const PORT = process.env.PORT || 4000
 
+/**
+ * Free hosting puts the AI service to sleep after ~15 minutes without traffic, and waking it takes 30-60 s, which used to
+ * make the first question of a session fail. While this backend is awake it pings the AI service every 10 minutes
+ * (and once at start-up). Set KEEP_AI_WARM=false to switch this off.
+ */
+function keepAiAwake() {
+  if (process.env.KEEP_AI_WARM === 'false' || !process.env.AI_SERVICE_URL) return
+  const aiClient = require('./lib/aiClient')
+  const ping = () => aiClient.warm().catch(() => {})
+  ping()
+  setInterval(ping, 10 * 60 * 1000).unref()
+}
+
 // ── MongoDB + listen ──
 mongoose
   .connect(process.env.MONGODB_URI)
@@ -58,6 +71,7 @@ mongoose
     app.listen(PORT, () => {
       console.log(`[server] Autara backend running on http://localhost:${PORT}`)
       checkFirebaseAdmin()
+      keepAiAwake()
     })
   })
   .catch((err) => {
