@@ -203,3 +203,41 @@ def test_the_reason_the_writer_fell_back_is_reported(kdir, fake_local, monkeypat
     assert bad.guardrail == "sources_only" and bad.fallbackReason == "validation: INVALID_JSON"
     fine = ask(AskRequest(question="When do toddlers point to share interest?"), llm_provider=writer_fake(GOOD))
     assert fine.fallbackReason is None
+
+
+# ── never run past the backend's 30 s: a slow or broken writer must degrade to the quotes ──
+class SlowWriter:
+    name, model = "slow", "slow-model"
+    def __init__(self, seconds): self.seconds = seconds
+    def generate_json(self, system, user):
+        import time; time.sleep(self.seconds); return json.dumps(GOOD)
+
+
+class ExplodingWriter:
+    name, model = "boom", "boom-model"
+    def generate_json(self, system, user): raise RuntimeError("something nobody expected")
+
+
+def test_a_slow_writer_is_cut_off_and_the_quotes_are_shown(kdir, fake_local, monkeypatch):
+    import time
+    build_backup(kdir, fake_local)
+    monkeypatch.setenv("ASK_MODE", "backup"); monkeypatch.setenv("RAG_BACKUP_MIN_SIMILARITY", "0.2"); monkeypatch.setenv("ASK_TIME_BUDGET_S", "8")
+    t = time.monotonic()
+    res = ask(AskRequest(question="When do toddlers point to share interest?"), llm_provider=SlowWriter(30))
+    assert time.monotonic() - t < 12 and res.guardrail == "sources_only" and res.sources
+    assert "LLM_TIMEOUT" in (res.fallbackReason or "")
+
+
+def test_an_unexpected_writer_error_falls_back_to_the_quotes_not_a_server_error(kdir, fake_local, monkeypatch):
+    build_backup(kdir, fake_local)
+    monkeypatch.setenv("ASK_MODE", "backup"); monkeypatch.setenv("RAG_BACKUP_MIN_SIMILARITY", "0.2")
+    res = ask(AskRequest(question="When do toddlers point to share interest?"), llm_provider=ExplodingWriter())
+    assert res.guardrail == "sources_only" and res.sources and "RuntimeError" in (res.fallbackReason or "")
+
+
+def test_no_time_left_for_a_repair_call_shows_the_quotes(kdir, fake_local, monkeypatch):
+    build_backup(kdir, fake_local)
+    monkeypatch.setenv("ASK_MODE", "backup"); monkeypatch.setenv("RAG_BACKUP_MIN_SIMILARITY", "0.2"); monkeypatch.setenv("ASK_TIME_BUDGET_S", "7")
+    bad = writer_fake("not json", GOOD)          # first answer is rejected; with 7 s total there is no time for the second call
+    res = ask(AskRequest(question="When do toddlers point to share interest?"), llm_provider=bad)
+    assert res.guardrail == "sources_only"

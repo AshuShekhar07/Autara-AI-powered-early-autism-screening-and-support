@@ -83,6 +83,12 @@ def ask_mode() -> str:
     return mode if mode in ("auto", "backup", "local", "gemini") else "auto"
 
 
+def ask_time_budget_s() -> float:
+    """Total seconds Ask Autara may spend (search + writer) before it stops and shows quoted passages. The Node backend
+    gives up on Ask after 30 s, so this stays below that."""
+    return float(os.environ.get("ASK_TIME_BUDGET_S", "24"))
+
+
 def rag_backup_min_similarity() -> float:
     # The small local model scores lower than Gemini's for the same match, so it needs its own threshold.
     # Calibrate with:  python -m app.assistant.debug --local "your question"

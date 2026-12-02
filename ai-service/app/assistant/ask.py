@@ -2,6 +2,9 @@
 from __future__ import annotations
 
 import json
+import logging
+import time
+from concurrent.futures import ThreadPoolExecutor, TimeoutError as FutureTimeout
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
@@ -14,6 +17,29 @@ from app.rag import retriever
 from app.rag.retriever import Chunk
 
 PROMPT_NAME = "ask_v1"
+log = logging.getLogger("autara.ask")
+
+MIN_WRITER_S = 6.0     # not worth calling the writer with less time than this left: show the quotes instead
+MIN_REPAIR_S = 9.0     # same for the "your answer was rejected, try again" second call
+
+
+def _call_writer(provider, system: str, prompt: str, deadline: float | None) -> str:
+    """provider.generate_json, but never past `deadline` (time.monotonic()). The Node backend stops waiting for Ask after
+    30 s and then shows a scary 'not available' message, so we stop earlier and let the caller fall back to quotes."""
+    if deadline is None:
+        return provider.generate_json(system, prompt)
+    remaining = deadline - time.monotonic()
+    if remaining < MIN_WRITER_S:
+        raise LLMError("LLM_TIMEOUT", "Not enough time left to call the writer.")
+    pool = ThreadPoolExecutor(max_workers=1)
+    try:
+        future = pool.submit(provider.generate_json, system, prompt)
+        try:
+            return future.result(timeout=remaining)
+        except FutureTimeout as exc:
+            raise LLMError("LLM_TIMEOUT", f"The writer did not answer within {remaining:.0f} s.") from exc
+    finally:
+        pool.shutdown(wait=False)
 
 
 class _Strict(BaseModel):
@@ -96,7 +122,7 @@ def _validate(raw: str, n_chunks: int) -> tuple[dict | None, str]:
 SOURCES_ONLY_PROMPT = "sources_only_v1"
 
 
-def _backup(req: AskRequest, backup_retrieve=None, use_llm: bool = False, llm_provider=None) -> AskResponse | None:
+def _backup(req: AskRequest, backup_retrieve=None, use_llm: bool = False, llm_provider=None, deadline: float | None = None) -> AskResponse | None:
     """Backup answer. Passages are always found with the LOCAL index (no key, no quota). Then, if allowed and
     configured, the backup writer (Groq, Ollama…) writes the answer from them (same prompt and validator as Gemini); if it is missing,
     down or its answer fails validation, the passages are shown as word-for-word quotes instead.
@@ -126,11 +152,17 @@ def _backup(req: AskRequest, backup_retrieve=None, use_llm: bool = False, llm_pr
         if provider:
             # another company sees only the question and public passages: the child's screening context is NOT sent
             # only the best few passages: a free plan limits tokens per minute, and weaker matches add noise
-            written = _generate_answer(AskRequest(question=req.question), chunks[:config.backup_max_passages()], provider)
+            try:
+                written = _generate_answer(AskRequest(question=req.question), chunks[:config.backup_max_passages()], provider, deadline)
+            except Exception as exc:  # noqa: BLE001 - whatever goes wrong with the writer must never become a server error
+                log.exception("backup writer failed unexpectedly")
+                written = AskResponse(answer=guardrails.FAILED_MESSAGE, sources=[], guardrail="unavailable",
+                                      fallbackReason=f"writer error: {type(exc).__name__}")
             if written.guardrail not in ("unavailable", "validation_failed"):
                 written.contextUsed = False
                 return written
             fallback_reason = written.fallbackReason
+            log.warning("Ask fell back to quoted passages: %s", fallback_reason)
 
     used = excerpts.pick(chunks, req.question, config.backup_max_passages())
     if not used:
@@ -149,16 +181,17 @@ def ask(req: AskRequest, provider=None, retrieve=None, backup_retrieve=None, llm
         return AskResponse(answer=blocked[1], sources=[], guardrail=blocked[0])
 
     unavailable = AskResponse(answer=guardrails.FAILED_MESSAGE, sources=[], guardrail="unavailable")
+    deadline = time.monotonic() + config.ask_time_budget_s()
     mode = config.ask_mode()
     if mode == "local":
         return _backup(req, backup_retrieve) or unavailable
     if mode == "backup":
-        return _backup(req, backup_retrieve, use_llm=True, llm_provider=llm_provider) or unavailable
+        return _backup(req, backup_retrieve, use_llm=True, llm_provider=llm_provider, deadline=deadline) or unavailable
 
     response = _ask_with_model(req, provider, retrieve)
     # "no_sources" counts too: the main index may be empty only because embedding it needed the key that just failed
     if mode == "auto" and response.guardrail in ("unavailable", "no_sources"):
-        return _backup(req, backup_retrieve, use_llm=True, llm_provider=llm_provider) or response
+        return _backup(req, backup_retrieve, use_llm=True, llm_provider=llm_provider, deadline=deadline) or response
     return response
 
 
@@ -185,15 +218,17 @@ def _ask_with_model(req: AskRequest, provider=None, retrieve=None) -> AskRespons
     return _generate_answer(req, chunks, provider)
 
 
-def _generate_answer(req: AskRequest, chunks: list[Chunk], provider) -> AskResponse:
+def _generate_answer(req: AskRequest, chunks: list[Chunk], provider, deadline: float | None = None) -> AskResponse:
     """Asks the model to answer ONLY from the passages, validates the JSON (one repair retry), builds the response."""
     system = load_prompt(PROMPT_NAME)
     user = _user_prompt(req, chunks)
     reason = ""
     for attempt in range(2):
+        if attempt == 1 and deadline is not None and deadline - time.monotonic() < MIN_REPAIR_S:
+            break    # no time for a second try: the caller shows the quotes instead
         prompt = user if attempt == 0 else user + f"\n\nYour previous answer was rejected ({reason}). Return corrected JSON."
         try:
-            raw = provider.generate_json(system, prompt)
+            raw = _call_writer(provider, system, prompt, deadline)
         except LLMError as exc:
             return AskResponse(answer=guardrails.FAILED_MESSAGE, sources=[], guardrail="unavailable", fallbackReason=f"{exc.code}: {str(exc)[:160]}")
         parsed, reason = _validate(raw, len(chunks))
