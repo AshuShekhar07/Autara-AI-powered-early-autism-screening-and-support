@@ -9,14 +9,14 @@ const AnalyticsSection = lazy(() => import('../../components/admin/AnalyticsSect
 
 const PAGE_SIZE = 20
 
-function VerificationQueue({ onChanged }) {
-  const { data, loading, error, reload } = useApi(() => api.get('/api/admin/users', { status: 'pending', limit: 50 }), [])
+function VerificationQueue({ onChanged, refreshKey }) {
+  const { data, loading, error, reload } = useApi(() => api.get('/api/admin/users', { status: 'pending', limit: 50 }), [refreshKey])
   const [busyUid, setBusyUid] = useState('')
   const [actionError, setActionError] = useState('')
 
   async function decide(uid, verified) {
     setBusyUid(uid); setActionError('')
-    try { await api.patch(`/api/admin/users/${uid}/verify`, { verified }); reload(); onChanged?.() }
+    try { await api.patch(`/api/admin/users/${uid}/verify`, { verified }); onChanged?.() }
     catch (err) { setActionError(err.message) }
     setBusyUid('')
   }
@@ -58,12 +58,12 @@ function VerificationQueue({ onChanged }) {
   )
 }
 
-function UserList({ onChanged }) {
+function UserList({ onChanged, refreshKey }) {
   const [role, setRole] = useState('')
   const [verified, setVerified] = useState('')
   const [page, setPage] = useState(1)
   const params = { role, verified, page, limit: PAGE_SIZE }
-  const { data, loading, error, reload } = useApi(() => api.get('/api/admin/users', params), [role, verified, page])
+  const { data, loading, error, reload } = useApi(() => api.get('/api/admin/users', params), [role, verified, page, refreshKey])
 
   useEffect(() => { setPage(1) }, [role, verified])
   const totalPages = data ? Math.max(1, Math.ceil(data.total / PAGE_SIZE)) : 1
@@ -71,7 +71,7 @@ function UserList({ onChanged }) {
   const [busyUid, setBusyUid] = useState('')
   const toggle = useCallback(async (u) => {
     setBusyUid(u.uid)
-    try { await api.patch(`/api/admin/users/${u.uid}/verify`, { verified: !u.verified }); reload(); onChanged?.() } catch { /* shown via reload error */ }
+    try { await api.patch(`/api/admin/users/${u.uid}/verify`, { verified: !u.verified }); setActionError(''); onChanged?.() } catch (err) { setActionError(err.message) }
     setBusyUid('')
   }, [reload, onChanged])
 
@@ -79,7 +79,7 @@ function UserList({ onChanged }) {
   const [actionError, setActionError] = useState('')
   const setDisabled = useCallback(async (u, disabled) => {
     setBusyUid(u.uid); setActionError('')
-    try { await api.patch(`/api/admin/users/${u.uid}/disabled`, { disabled }); setConfirmUid(''); reload(); onChanged?.() }
+    try { await api.patch(`/api/admin/users/${u.uid}/disabled`, { disabled }); setConfirmUid(''); onChanged?.() }
     catch (err) { setActionError(err.message) }
     setBusyUid('')
   }, [reload, onChanged])
@@ -226,7 +226,7 @@ function AuditLog({ refreshKey }) {
 
 /** /admin — verification queue, anonymised analytics, the user list and the audit log. */
 export default function AdminDashboard() {
-  const [refreshKey, setRefreshKey] = useState(0)          // bumps after every admin action → audit log reloads
+  const [refreshKey, setRefreshKey] = useState(0)          // bumps after every admin action → every panel (queue, analytics, users, audit log) reloads
   const changed = useCallback(() => setRefreshKey((k) => k + 1), [])
   return (
     <DashboardLayout activeNav="admin" pageTitle="Admin console">
@@ -235,11 +235,11 @@ export default function AdminDashboard() {
           <h1 className="sc-title">Admin console</h1>
           <p className="sc-muted">Administrators verify professionals and see anonymised, aggregate usage. Individual children's data is never shown here.</p>
         </div>
-        <VerificationQueue onChanged={changed} />
+        <VerificationQueue onChanged={changed} refreshKey={refreshKey} />
         <Suspense fallback={<div className="cl-state" role="status" aria-busy="true"><div className="spinner spinner--brand" /></div>}>
-          <AnalyticsSection />
+          <AnalyticsSection refreshKey={refreshKey} />
         </Suspense>
-        <UserList onChanged={changed} />
+        <UserList onChanged={changed} refreshKey={refreshKey} />
         <AuditLog refreshKey={refreshKey} />
       </div>
     </DashboardLayout>

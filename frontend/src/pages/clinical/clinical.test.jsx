@@ -143,4 +143,25 @@ describe('Admin verification', () => {
     await userEvent.setup().click(within(queue).getByRole('button', { name: 'Approve Dr Pending' }))
     expect(api.patch).toHaveBeenCalledWith('/api/admin/users/p1/verify', { verified: true })
   })
+
+  it('after Approve, the pending list AND the Users table both refresh (no stale "pending" row)', async () => {
+    auth.role = 'admin'
+    let approved = false
+    const user = () => ({ uid: 'p1', name: 'Dr Pending', email: 'p@x.test', role: 'clinician', verified: approved, verificationStatus: approved ? 'approved' : 'pending', orgName: 'Demo Clinic', licenseNumber: 'LIC-123', createdAt: '2026-09-01T00:00:00Z' })
+    api.get.mockImplementation(async (path, params) => {
+      if (path === '/api/admin/audit') return { entries: [], actions: [], total: 0 }
+      if (path === '/api/admin/analytics') return { totals: {}, awaitingVerification: approved ? 0 : 1 }
+      if (params?.status === 'pending') return approved ? { users: [], total: 0 } : { users: [user()], total: 1 }
+      return { users: [user()], total: 1 }
+    })
+    api.patch.mockImplementation(async () => { approved = true; return { user: user() } })
+    render(<MemoryRouter><AdminDashboard /></MemoryRouter>)
+    const queue = (await screen.findByRole('heading', { name: /Pending verification/ })).closest('section')
+    const users = (await screen.findByRole('heading', { name: 'Users' })).closest('section')
+    expect(await within(users).findByText('pending')).toBeInTheDocument()
+    await userEvent.setup().click(within(queue).getByRole('button', { name: 'Approve Dr Pending' }))
+    expect(await within(users).findByText('approved')).toBeInTheDocument()            // Users table refreshed
+    expect(within(users).queryByText('pending')).not.toBeInTheDocument()
+    await waitFor(() => expect(within(queue).queryByRole('button', { name: 'Approve Dr Pending' })).not.toBeInTheDocument())   // queue refreshed
+  })
 })

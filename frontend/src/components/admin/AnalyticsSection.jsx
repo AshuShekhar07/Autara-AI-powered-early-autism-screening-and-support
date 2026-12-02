@@ -25,8 +25,8 @@ const TIER_LABELS = { low: 'Lower risk', medium: 'Medium risk', high: 'Higher ri
  * Anonymised platform analytics (GET /api/admin/analytics). The server hides every count below 5
  * (shown as "<5"); nothing here identifies a person or a child.
  */
-export default function AnalyticsSection() {
-  const { data, loading, error, reload } = useApi(() => api.get('/api/admin/analytics'), [])
+export default function AnalyticsSection({ refreshKey = 0 }) {
+  const { data, loading, error, reload } = useApi(() => api.get('/api/admin/analytics'), [refreshKey])
   const a = data?.analytics
   const state = { loading, error, onRetry: reload }
 
